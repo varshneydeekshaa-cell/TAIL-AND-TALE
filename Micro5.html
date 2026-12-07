@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CollabSphere: Student & Faculty Project Portal</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root {
+  --ink: #4A4A4A;
+  --grey: #CBCBCB;
+  --cream: #FFFFE3;
+  --slate: #6D8196;
+
+  --bg: var(--cream);
+  --surface: color-mix(in srgb, var(--cream) 45%, #fff);
+  --surface-2: color-mix(in srgb, var(--grey) 30%, var(--cream));
+  --border: var(--grey);
+  --text: var(--ink);
+  --muted: color-mix(in srgb, var(--ink) 80%, var(--cream));
+  --accent: var(--slate);
+  --accent-dark: color-mix(in srgb, var(--slate) 55%, var(--ink));
+  --radius: 16px;
+  color-scheme: light; box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); line-height: 1.5; min-height: 100vh;
+  background: radial-gradient(900px 500px at 8% -10%, rgba(109,129,150,.28), transparent),
+              radial-gradient(700px 420px at 100% 0%, rgba(203,203,203,.6), transparent), var(--bg);
+  background-attachment: fixed;
+}
+h1 { font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; }
+h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 14px; }
+p, li { color: var(--muted); font-size: .95rem; }
+ul { list-style: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 28px; background: var(--ink); color: var(--cream); box-shadow: 0 4px 18px rgba(74,74,74,.28); }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--cream); text-decoration: none; white-space: nowrap; }
+.logo { width: 56px; height: 56px; flex: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
+.orbit { transform-origin: 20px 20px; transition: transform .7s cubic-bezier(.5,1.6,.5,1); }
+.brand:hover .orbit { transform: rotate(120deg); }
+.brand-text { line-height: 1.15; }
+.brand-text b { display: block; font-size: 1.65rem; font-weight: 800; letter-spacing: -.02em; }
+.brand-text b span { font-weight: 400; color: var(--grey); }
+.brand-text small { font-size: .72rem; color: var(--grey); }
+
+.nav { position: relative; display: flex; flex: 0 1 auto; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,227,.1); overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav button { flex-shrink: 0; }
+.pill { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 999px; background: var(--cream); transition: left .35s cubic-bezier(.4,1.3,.5,1), width .35s; }
+.nav button { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 9px 16px; border: 0; border-radius: 999px; background: none; cursor: pointer; font: inherit; font-size: .88rem; font-weight: 600; color: var(--grey); white-space: nowrap; transition: color .25s; }
+.nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s; }
+.nav button:hover { color: var(--cream); }
+.nav button:hover svg { transform: translateY(-2px) scale(1.15); }
+.nav button.on, .nav button.on:hover { color: var(--ink); }
+.nav button.on svg { transform: none; }
+.badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; font-size: .72rem; font-weight: 700; background: var(--accent-dark); color: var(--cream); }
+
+.screen { display: none; max-width: 1100px; margin: 0 auto; padding: 36px 24px 60px; }
+.screen.on { display: block; }
+.page-head { margin-bottom: 26px; }
+.page-head p { margin-top: 4px; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: 0 10px 30px rgba(74,74,74,.12); }
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.field > label, .label { font-size: .85rem; font-weight: 600; color: var(--text); }
+input[type="text"], input[type="email"], input[type="password"], select, textarea {
+  width: 100%; padding: 11px 14px; font: inherit; font-size: .95rem; color: var(--text);
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(109,129,150,.3); }
+textarea { min-height: 85px; resize: vertical; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.btn { display: inline-block; padding: 11px 20px; border: 0; border-radius: 10px; cursor: pointer; font: inherit; font-weight: 700; font-size: .92rem; color: var(--cream); background: var(--accent-dark); transition: transform .15s, box-shadow .15s; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(109,129,150,.4); }
+.btn:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-block { width: 100%; }
+.btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-ghost:hover { box-shadow: none; border-color: var(--accent-dark); }
+.btn-success { background: var(--ink); color: var(--cream); }
+.btn-sm { padding: 7px 13px; font-size: .82rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px; font-size: .8rem; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+.chip-cyan { color: var(--accent-dark); border-color: rgba(109,129,150,.4); background: rgba(109,129,150,.08); }
+.chip-green { color: var(--ink); border-color: rgba(74,74,74,.4); background: rgba(74,74,74,.14); }
+
+.pick input { position: absolute; opacity: 0; }
+.pick span { display: inline-block; padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: .85rem; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }
+.pick input:checked + span { background: rgba(109,129,150,.3); border-color: var(--accent-dark); color: var(--ink); }
+.avatar { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .9rem; color: var(--cream); background: linear-gradient(135deg, var(--accent), var(--ink)); }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 30px); opacity: 0; pointer-events: none; max-width: 90vw; padding: 12px 20px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--accent-dark); font-size: .9rem; font-weight: 600; transition: .25s; z-index: 10; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.account-grid { display: grid; grid-template-columns: 1fr 1.45fr; gap: 22px; align-items: start; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-2); border-radius: 12px; padding: 4px; margin-bottom: 20px; }
+.tabs button { padding: 9px; border: 0; border-radius: 9px; cursor: pointer; font: inherit; font-weight: 600; font-size: .9rem; background: none; color: var(--muted); }
+.tabs button.on { background: var(--accent-dark); color: var(--cream); }
+.role-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; background: var(--ink); color: var(--cream); margin-bottom: 8px; }
+.welcome { text-align: center; }
+.welcome .avatar { margin: 0 auto 12px; width: 60px; height: 60px; font-size: 1.1rem; }
+.welcome .btn { margin-top: 16px; }
+.skill-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 8px; background: var(--surface-2); border-radius: 10px; font-weight: 600; font-size: .92rem; }
+.skill-row .name { flex: 1; }
+.level { font-size: .75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.lv-Advanced { background: rgba(74,74,74,.15); color: var(--ink); }
+.lv-Intermediate { background: rgba(109,129,150,.15); color: var(--accent-dark); }
+.lv-Beginner { background: rgba(147,160,189,.18); color: var(--muted); }
+.x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 1.1rem; }
+.add-skill { display: grid; grid-template-columns: 1fr 140px auto; gap: 8px; margin: 14px 0 22px; }
+
+/* Faculty Interactive Portal Styles */
+.fac-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 18px; }
+.fac-subtabs { display: flex; gap: 8px; margin-bottom: 18px; }
+.fac-subtabs button { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; color: var(--text); }
+.fac-subtabs button.on { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.review-item { padding: 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+.review-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.review-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+
+.proj-grid { display: grid; grid-template-columns: 1fr 340px; gap: 22px; align-items: start; }
+.col { display: grid; gap: 22px; min-width: 0; }
+.match-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.match-card { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+.match-top { display: flex; align-items: center; gap: 12px; }
+.match-top > div:nth-child(2) { flex: 1; min-width: 0; }
+.match-top strong { display: block; }
+.match-top span { font-size: .8rem; color: var(--muted); }
+.score { --p: 90; position: relative; width: 58px; height: 58px; flex: none; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--ink) calc(var(--p) * 1%), var(--surface-2) 0); }
+.score::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--surface); }
+.score b { position: relative; font-size: .8rem; }
+.match-card .btn { margin-top: auto; }
+.team { position: sticky; top: 16px; }
+.detail-list li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.detail-list b { color: var(--text); font-weight: 600; text-align: right; }
+.member { display: flex; align-items: center; gap: 10px; padding: 10px; margin-top: 10px; background: var(--surface-2); border-radius: 12px; }
+.member .avatar { width: 38px; height: 38px; font-size: .8rem; }
+.member > div:nth-child(2) { flex: 1; min-width: 0; }
+.member strong { display: block; font-size: .9rem; }
+.member span { font-size: .78rem; color: var(--muted); }
+.team .btn-success { width: 100%; margin-top: 18px; padding: 15px; font-size: 1rem; }
+
+.chat-layout { display: grid; grid-template-columns: 300px 1fr; height: min(620px, calc(100dvh - 190px)); min-height: 420px; padding: 0; overflow: hidden; }
+.chat-list { border-right: 1px solid var(--border); overflow-y: auto; min-height: 0; }
+.chat-list h2 { padding: 18px 18px 6px; margin: 0; }
+.room { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 18px; border: 0; border-left: 3px solid transparent; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.room:hover, .room.on { background: var(--surface-2); }
+.room.on { border-left-color: var(--accent-dark); }
+.room .avatar { width: 40px; height: 40px; font-size: .8rem; }
+.room strong { display: block; font-size: .9rem; }
+.room span { font-size: .78rem; color: var(--muted); }
+.chat-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.chat-head { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+.back { display: none; }
+.messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.bubble { max-width: 75%; padding: 10px 14px; border-radius: 16px; font-size: .92rem; overflow-wrap: anywhere; }
+.bubble b { display: block; font-size: .75rem; margin-bottom: 2px; color: var(--accent-dark); }
+.in { align-self: flex-start; background: var(--surface-2); border-bottom-left-radius: 4px; }
+.out { align-self: flex-end; background: var(--accent-dark); color: var(--cream); border-bottom-right-radius: 4px; }
+.composer { display: flex; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--border); }
+
+.open-head { margin: 44px 0 16px; }
+.open-head h2 { margin-bottom: 2px; }
+.open-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 16px; }
+.open-card { display: flex; flex-direction: column; gap: 10px; padding: 20px; border-left: 5px solid var(--accent); }
+.open-card h3 { font-size: 1.02rem; line-height: 1.3; }
+.open-card small { color: var(--muted); }
+.open-card .btn { margin-top: auto; }
+.bar { height: 7px; border-radius: 99px; background: var(--grey); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent-dark); transition: width .4s; }
+.open-meta { display: flex; justify-content: space-between; font-size: .82rem; color: var(--muted); }
+.empty { grid-column: 1 / -1; text-align: center; }
+
+@media (max-width: 900px) {
+  .account-grid, .proj-grid { grid-template-columns: 1fr; }
+  .team { position: static; }
+}
+@media (max-width: 860px) {
+  .chat-layout { grid-template-columns: 1fr; }
+  .chat-main { display: none; }
+  .chat-layout.open .chat-list { display: none; }
+  .chat-layout.open .chat-main { display: flex; }
+  .back { display: inline-block; padding: 6px 12px; }
+}
+@media (max-width: 600px) {
+  .row, .add-skill { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+<header class="topbar">
+  <a class="brand" href="#account" aria-label="CollabSphere home">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="#FFFFE3"/>
+      <g class="orbit">
+        <circle cx="20" cy="20" r="14" fill="none" stroke="#CBCBCB" stroke-width="1.5"/>
+        <path d="M20 9 L11 27 L29 27 Z" fill="none" stroke="#4A4A4A" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="20" cy="9" r="3.4" fill="#4A4A4A"/><circle cx="11" cy="27" r="3.4" fill="#6D8196"/><circle cx="29" cy="27" r="3.4" fill="#6D8196"/>
+      </g>
+      <circle cx="20" cy="21.5" r="2" fill="#6D8196"/>
+    </svg>
+    <span class="brand-text"><b>Collab<span>Sphere</span></b><small>Student &amp; Faculty Project Portal</small></span>
+  </a>
+  <nav class="nav" id="nav" aria-label="Main navigation">
+    <span class="pill" id="pill"></span>
+    <button data-page="account" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Account</button>
+    <button data-page="projects"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projects<span class="badge" id="openBadge" hidden></span></button>
+    <button data-page="communities"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Communities</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ================= PAGE 1: ACCOUNT (STUDENT OR FACULTY) ================= -->
+<section class="screen on" id="account">
+  <div class="page-head">
+    <h1 id="accTitle">Your account</h1>
+    <p id="accSubtitle">Sign in or register with your college email to access your workspace.</p>
+  </div>
+
+  <div class="account-grid">
+    <!-- Left Card: Authentication -->
+    <div class="card">
+      <div id="authBox">
+        <div class="tabs"><button class="on" data-tab="in">Sign in</button><button data-tab="reg">Register</button></div>
+        <form id="formIn" novalidate>
+          <div class="field"><label for="siE">College email</label><input type="email" id="siE" placeholder="you@college.edu" required autocomplete="email"></div>
+          <div class="field"><label for="siP">Password</label><input type="password" id="siP" placeholder="At least 6 characters" required minlength="6"></div>
+          <button class="btn btn-block" type="submit">Sign in</button>
+        </form>
+        <form id="formReg" novalidate hidden>
+          <div class="field">
+            <label for="rgRole">Register as</label>
+            <select id="rgRole">
+              <option value="student">Student</option>
+              <option value="faculty">Faculty Member</option>
+            </select>
+          </div>
+          <div class="field"><label for="rgN">Full name</label><input type="text" id="rgN" placeholder="e.g. Dr. Rajesh Verma / Ananya Singh" required></div>
+          <div class="field"><label for="rgE">College email</label><input type="email" id="rgE" placeholder="name@college.edu or name@institute.ac.in" required></div>
+          <div class="field"><label for="rgP">Password</label><input type="password" id="rgP" placeholder="At least 6 characters" required minlength="6"></div>
+          <button class="btn btn-block" type="submit">Create account</button>
+        </form>
+      </div>
+
+      <div class="welcome" id="welcome" hidden>
+        <div class="avatar" id="wAv"></div>
+        <span class="role-badge" id="wRoleBadge">Student</span>
+        <h2 id="wName"></h2>
+        <p id="wDesc">You’re signed in. Complete your profile to get started.</p>
+        <button class="btn btn-ghost" id="signOut" type="button">Sign out</button>
+      </div>
+    </div>
+
+    <!-- Right Card A: STUDENT PROFILE (Shown by default or when logged in as Student) -->
+    <div class="card" id="studentCard">
+      <h2>Student profile</h2>
+      <div class="row">
+        <div class="field"><label for="pfN">Full name</label><input type="text" id="pfN" placeholder="Ananya Singh"></div>
+        <div class="field"><label for="pfB">Branch</label><select id="pfB"><option>Select</option><option>Computer Science</option><option>Information Technology</option><option>Electronics</option><option>Mechanical</option><option>Civil</option><option>IOT</option></select></div>
+      </div>
+      <div class="field"><label for="pfBio">Short bio</label><textarea id="pfBio" placeholder="What are you building or learning right now?"></textarea></div>
+      <div class="field"><span class="label">Domains you enjoy</span><div class="chips" id="domainPicks"></div></div>
+      <h2>Technical skills</h2>
+      <ul id="skillList"></ul>
+      <form class="add-skill" id="skillForm">
+        <input type="text" id="skN" placeholder="Add a skill, e.g. Java" aria-label="Skill name">
+        <select id="skL" aria-label="Proficiency"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+        <button class="btn btn-ghost" type="submit">Add</button>
+      </form>
+      <button class="btn" id="saveProfile" type="button">Save profile</button>
+    </div>
+
+    <!-- Right Card B: INTERACTIVE FACULTY PORTAL (Opens automatically when Faculty signs in/registers) -->
+    <div class="card" id="facultyCard" hidden>
+      <div class="fac-header">
+        <div>
+          <h2 style="margin-bottom:2px">Faculty Mentor &amp; Project Portal</h2>
+          <small>Manage your mentorship profile, review student teams, and float problem statements.</small>
+        </div>
+      </div>
+
+      <div class="fac-subtabs">
+        <button type="button" class="on" data-ftab="fReview">Review Student Teams</button>
+        <button type="button" data-ftab="fPost">Float Problem Statement</button>
+        <button type="button" data-ftab="fProfile">Faculty Profile</button>
+      </div>
+
+      <!-- Tab 1: Review & Approve Student Projects -->
+      <div id="fReview">
+        <p style="margin-bottom:12px">Approve student project proposals or assign yourself as their faculty guide:</p>
+        <div id="facultyProjectList"></div>
+      </div>
+
+      <!-- Tab 2: Post a Faculty-Sponsored Project -->
+      <form id="fPost" hidden>
+        <div class="field"><label for="fpTopic">Research / Problem Statement Title</label><input type="text" id="fpTopic" placeholder="e.g. Automated Grading Assistant using LLMs"></div>
+        <div class="row">
+          <div class="field"><label for="fpDomain">Domain</label><select id="fpDomain"><option>Select</option><option>AI/ML</option><option>Web Development</option><option>Cybersecurity</option><option>Data Science</option><option>IoT</option><option>Blockchain</option></select></div>
+          <div class="field"><label for="fpSize">Required Students</label><select id="fpSize"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+        </div>
+        <div class="field"><label for="fpSkills">Expected Skills (comma separated)</label><input type="text" id="fpSkills" placeholder="Python, React, SQLite"></div>
+        <button class="btn" type="submit">Publish Faculty Project</button>
+      </form>
+
+      <!-- Tab 3: Faculty Details -->
+      <div id="fProfile" hidden>
+        <div class="row">
+          <div class="field"><label for="fcName">Faculty Name</label><input type="text" id="fcName"></div>
+          <div class="field"><label for="fcDesig">Designation</label><select id="fcDesig"><option>Assistant Professor</option><option>Associate Professor</option><option>Professor</option><option>Head of Department</option><option>Lab Instructor</option></select></div>
+        </div>
+        <div class="field"><label for="fcDept">Department</label><select id="fcDept"><option>Computer Science</option><option>Information Technology</option><option>Electronics</option><option>Mechanical</option><option>Civil</option></select></div>
+        <div class="field"><label for="fcBio">Research Interests &amp; Office Hours</label><textarea id="fcBio" placeholder="e.g. Guiding projects in Machine Learning & Cloud Systems. Available Mon-Wed 3 PM."></textarea></div>
+        <button class="btn" id="saveFacultyProfile" type="button">Save Faculty Details</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAGE 2: PROJECTS ================= -->
+<section class="screen" id="projects">
+  <div class="page-head"><h1>Projects and teams</h1><p>Post your idea, review matches, invite teammates, or join faculty-guided projects.</p></div>
+  <div class="proj-grid">
+    <div class="col">
+      <form class="card" id="projForm" novalidate>
+        <h2>Project requirement</h2>
+        <div class="field"><label for="pjT">Project topic</label><input type="text" id="pjT" placeholder="e.g. Smart attendance system using face recognition"></div>
+        <div class="row">
+          <div class="field"><label for="pjD">Domain / category</label><select id="pjD"><option>Select</option><option>AI/ML</option><option>Web Development</option><option>Cybersecurity</option><option>Data Science</option><option>Cloud &amp; DevOps</option><option>HealthTech</option><option>IoT</option><option>Blockchain</option></select></div>
+          <div class="field"><label for="pjS">Team size</label><select id="pjS"><option>Select</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        </div>
+        <div class="field"><span class="label">Required skills and expertise</span><div class="chips" id="reqPicks"></div></div>
+        <button class="btn" type="submit">Find teammates</button>
+      </form>
+      <div id="results" hidden><h2>Recommended teammates</h2><div class="match-grid" id="matchGrid"></div></div>
+    </div>
+
+    <aside class="card team">
+      <h2>Your team</h2>
+      <ul class="detail-list">
+        <li>Topic <b id="tTopic">Not posted yet</b></li>
+        <li>Domain <b id="tDomain">-</b></li>
+        <li>Spots filled <b id="tCount">1 of 3</b></li>
+      </ul>
+      <div id="members"></div>
+      <button class="btn btn-success" id="confirmTeam" type="button">Confirm &amp; Create Team</button>
+    </aside>
+  </div>
+
+  <div class="open-head"><h2>Open &amp; Faculty-Guided Projects</h2></div>
+  <div class="open-grid" id="openGrid"></div>
+</section>
+
+<!-- ================= PAGE 3: COMMUNITIES ================= -->
+<section class="screen" id="communities">
+  <div class="page-head"><h1>Communities</h1><p>Join interest groups and chat with students and faculty mentors.</p></div>
+  <div class="card chat-layout" id="chatLayout">
+    <aside class="chat-list" aria-label="Communities"><h2>Your communities</h2><div id="roomList"></div></aside>
+    <div class="chat-main">
+      <div class="chat-head">
+        <button class="btn btn-ghost back" id="backBtn" type="button">Back</button>
+        <div class="avatar" id="chAv" style="width:40px;height:40px;font-size:.8rem"></div>
+        <div><strong id="chName"></strong><br><small id="chInfo"></small></div>
+      </div>
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <form class="composer" id="composer"><input type="text" id="msgIn" placeholder="Type your message" aria-label="Message"><button class="btn" type="submit">Send</button></form>
+    </div>
+  </div>
+</section>
+
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  const API = 'http://localhost:3000/api';
+
+  let currentUser = JSON.parse(localStorage.getItem('cs_user')) || null;
+  let userSkills = currentUser ? currentUser.skills : [];
+  let currentTeam = { topic: '', domain: '', size: 3, requiredSkills: [], members: [] };
+  let activeRoom = 'AI & Machine Learning';
+
+  const DOMAINS = ['AI/ML', 'Web Development', 'Cybersecurity', 'Data Science', 'Cloud & DevOps', 'HealthTech', 'IoT', 'Blockchain'];
+  const SKILL_OPTIONS = ['Python', 'JavaScript', 'React', 'Node.js', 'SQL', 'TensorFlow', 'Java', 'C++', 'UI/UX', 'Docker'];
+  const ROOMS = [
+    { name: 'AI & Machine Learning', info: 'Discuss models, datasets & ML projects' },
+    { name: 'Web Development', info: 'Frontend, backend & full-stack builders' },
+    { name: 'Hackathon Squad', info: 'Announcements & project deadlines' }
+  ];
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function initials(name) {
+    return (name || 'U').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  }
+
+  // ================= NAVIGATION =================
+  const navButtons = document.querySelectorAll('.nav button');
+  const screens = document.querySelectorAll('.screen');
+  const pill = document.getElementById('pill');
+
+  function showPage(pageId) {
+    screens.forEach(s => {
+      s.classList.toggle('on', s.id === pageId);
+      s.style.display = s.id === pageId ? 'block' : 'none';
+    });
+
+    navButtons.forEach(btn => {
+      const isMatch = btn.dataset.page === pageId;
+      btn.classList.toggle('on', isMatch);
+      if (isMatch) {
+        pill.style.left = btn.offsetLeft + 'px';
+        pill.style.width = btn.offsetWidth + 'px';
+      }
+    });
+
+    if (pageId === 'projects') loadOpenProjects();
+    if (pageId === 'communities') loadMessages(activeRoom);
+    window.scrollTo(0, 0);
+  }
+
+  navButtons.forEach(btn => btn.addEventListener('click', () => showPage(btn.dataset.page)));
+  window.addEventListener('resize', () => {
+    const activeBtn = document.querySelector('.nav button.on');
+    if (activeBtn) showPage(activeBtn.dataset.page);
+  });
+
+  // ================= AUTHENTICATION =================
+  document.querySelectorAll('.tabs button').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tabs button').forEach(t => t.classList.remove('on'));
+      tab.classList.add('on');
+      const isLogin = tab.dataset.tab === 'in';
+      document.getElementById('formIn').hidden = !isLogin;
+      document.getElementById('formReg').hidden = isLogin;
+    });
+  });
+
+  // Register
+  document.getElementById('formReg').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const role = document.getElementById('rgRole').value;
+    const name = document.getElementById('rgN').value.trim();
+    const email = document.getElementById('rgE').value.trim();
+    const password = document.getElementById('rgP').value;
+
+    const res = await fetch(`${API}/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role, name, email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) return showToast(data.error);
+
+    currentUser = data;
+    localStorage.setItem('cs_user', JSON.stringify(currentUser));
+    syncAuthUI();
+    showToast(role === 'faculty' ? 'Faculty account created! Welcome to the Faculty Portal.' : 'Student account created!');
+  });
+
+  // Sign In
+  document.getElementById('formIn').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('siE').value.trim();
+    const password = document.getElementById('siP').value;
+
+    const res = await fetch(`${API}/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) return showToast(data.error);
+
+    currentUser = data;
+    userSkills = currentUser.skills || [];
+    localStorage.setItem('cs_user', JSON.stringify(currentUser));
+    syncAuthUI();
+    showToast(`Welcome back, ${currentUser.name}!`);
+  });
+
+  // Sign Out
+  document.getElementById('signOut').addEventListener('click', () => {
+    currentUser = null;
+    userSkills = [];
+    localStorage.removeItem('cs_user');
+    syncAuthUI();
+    showToast('Signed out.');
+  });
+
+  // Switch between Student Card & Faculty Portal based on role
+  function syncAuthUI() {
+    const authBox = document.getElementById('authBox');
+    const welcome = document.getElementById('welcome');
+    const studentCard = document.getElementById('studentCard');
+    const facultyCard = document.getElementById('facultyCard');
+
+    if (currentUser) {
+      authBox.hidden = true;
+      welcome.hidden = false;
+      document.getElementById('wAv').textContent = initials(currentUser.name);
+      document.getElementById('wName').textContent = currentUser.name;
+      document.getElementById('wRoleBadge').textContent = currentUser.role === 'faculty' ? 'Faculty Member' : 'Student';
+
+      if (currentUser.role === 'faculty') {
+        // Show Faculty Portal instead of Student Profile
+        studentCard.hidden = true;
+        facultyCard.hidden = false;
+        document.getElementById('accTitle').textContent = 'Faculty Workspace';
+        document.getElementById('accSubtitle').textContent = 'Review student project proposals, assign mentorship, and publish research topics.';
+        document.getElementById('wDesc').textContent = 'Signed in with verified college credentials. Use the Faculty Portal to review teams.';
+
+        document.getElementById('fcName').value = currentUser.name || '';
+        document.getElementById('fcDesig').value = currentUser.designation || 'Assistant Professor';
+        document.getElementById('fcDept').value = currentUser.branch !== 'Select' ? currentUser.branch : 'Computer Science';
+        document.getElementById('fcBio').value = currentUser.bio || '';
+        loadFacultyReviewList();
+      } else {
+        // Show Student Profile
+        studentCard.hidden = false;
+        facultyCard.hidden = true;
+        document.getElementById('accTitle').textContent = 'Your account';
+        document.getElementById('accSubtitle').textContent = 'Complete your profile so teammates can find you.';
+        document.getElementById('wDesc').textContent = 'You’re signed in. Complete your profile, then post a project.';
+
+        document.getElementById('pfN').value = currentUser.name || '';
+        document.getElementById('pfB').value = currentUser.branch || 'Select';
+        document.getElementById('pfBio').value = currentUser.bio || '';
+        userSkills = currentUser.skills || [];
+        renderSkills();
+
+        document.querySelectorAll('#domainPicks input').forEach(cb => {
+          cb.checked = (currentUser.domains || []).includes(cb.value);
+        });
+
+        currentTeam.members = [{ name: currentUser.name, email: currentUser.email, role: 'Team Lead' }];
+        renderTeamSidebar();
+      }
+    } else {
+      authBox.hidden = false;
+      welcome.hidden = true;
+      studentCard.hidden = false;
+      facultyCard.hidden = true;
+      document.getElementById('accTitle').textContent = 'Your account';
+      renderSkills();
+    }
+  }
+
+  // ================= FACULTY PORTAL INTERACTIONS =================
+  document.querySelectorAll('.fac-subtabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.fac-subtabs button').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      const target = btn.dataset.ftab;
+      document.getElementById('fReview').hidden = target !== 'fReview';
+      document.getElementById('fPost').hidden = target !== 'fPost';
+      document.getElementById('fProfile').hidden = target !== 'fProfile';
+    });
+  });
+
+  async function loadFacultyReviewList() {
+    const res = await fetch(`${API}/projects`);
+    const projects = await res.json();
+    const list = document.getElementById('facultyProjectList');
+
+    if (projects.length === 0) {
+      list.innerHTML = `<p>No student teams submitted yet.</p>`;
+      return;
+    }
+
+    list.innerHTML = projects.map(p => `
+      <div class="review-item">
+        <div class="review-top">
+          <div>
+            <strong>${p.topic}</strong><br>
+            <small>${p.domain} &bull; ${p.members.length}/${p.team_size} Students &bull; Lead: ${p.creator_email}</small>
+          </div>
+          <span class="chip ${p.status === 'Approved & Mentored' ? 'chip-green' : 'chip-cyan'}">${p.status}</span>
+        </div>
+        <small>Mentor: <b>${p.mentor_name}</b></small>
+        <div class="review-actions">
+          <button type="button" class="btn btn-sm" onclick="mentorProject(${p.id}, 'Approved & Mentored')">Approve &amp; Mentor</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="mentorProject(${p.id}, 'Needs Revision')">Request Revision</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  window.mentorProject = async function(projectId, status) {
+    const res = await fetch(`${API}/projects/${projectId}/mentor`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mentor_name: currentUser.name,
+        status
+      })
+    });
+    if (res.ok) {
+      showToast(`Project marked as: ${status}`);
+      loadFacultyReviewList();
+    }
+  };
+
+  // Faculty publishes a sponsored problem statement
+  document.getElementById('fPost').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const topic = document.getElementById('fpTopic').value.trim();
+    const domain = document.getElementById('fpDomain').value;
+    const team_size = document.getElementById('fpSize').value;
+    const required_skills = document.getElementById('fpSkills').value.split(',').map(s => s.trim()).filter(Boolean);
+
+    if (!topic || domain === 'Select') return showToast('Please enter a topic and domain.');
+
+    const res = await fetch(`${API}/projects`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        creator_email: currentUser.email,
+        creator_role: 'faculty',
+        topic: `[Faculty Topic] ${topic}`,
+        domain,
+        team_size,
+        required_skills,
+        members: [],
+        mentor_name: currentUser.name,
+        status: 'Faculty Sponsored'
+      })
+    });
+
+    if (res.ok) {
+      document.getElementById('fPost').reset();
+      showToast('Faculty problem statement published to Projects!');
+      loadFacultyReviewList();
+    }
+  });
+
+  // Save Faculty Profile
+  document.getElementById('saveFacultyProfile').addEventListener('click', async () => {
+    const name = document.getElementById('fcName').value.trim();
+    const designation = document.getElementById('fcDesig').value;
+    const branch = document.getElementById('fcDept').value;
+    const bio = document.getElementById('fcBio').value.trim();
+
+    const res = await fetch(`${API}/profile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: currentUser.email, name, branch, designation, bio, domains: [], skills: [] })
+    });
+
+    if (res.ok) {
+      currentUser = { ...currentUser, name, branch, designation, bio };
+      localStorage.setItem('cs_user', JSON.stringify(currentUser));
+      syncAuthUI();
+      showToast('Faculty profile saved!');
+    }
+  });
+
+  // ================= STUDENT PROFILE & SKILLS =================
+  function renderChipPicks(containerId, items) {
+    const box = document.getElementById(containerId);
+    box.innerHTML = items.map(item => `
+      <label class="pick">
+        <input type="checkbox" value="${item}">
+        <span>${item}</span>
+      </label>
+    `).join('');
+  }
+
+  function renderSkills() {
+    const list = document.getElementById('skillList');
+    list.innerHTML = userSkills.map((s, idx) => `
+      <li class="skill-row">
+        <span class="name">${s.name}</span>
+        <span class="level lv-${s.level}">${s.level}</span>
+        <button type="button" class="x" onclick="removeSkill(${idx})">&times;</button>
+      </li>
+    `).join('');
+  }
+
+  window.removeSkill = function(idx) {
+    userSkills.splice(idx, 1);
+    renderSkills();
+  };
+
+  document.getElementById('skillForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('skN').value.trim();
+    const level = document.getElementById('skL').value;
+    if (!name) return;
+    userSkills.push({ name, level });
+    document.getElementById('skN').value = '';
+    renderSkills();
+  });
+
+  document.getElementById('saveProfile').addEventListener('click', async () => {
+    if (!currentUser) return showToast('Please register or sign in first.');
+    const name = document.getElementById('pfN').value.trim();
+    const branch = document.getElementById('pfB').value;
+    const bio = document.getElementById('pfBio').value.trim();
+    const domains = Array.from(document.querySelectorAll('#domainPicks input:checked')).map(i => i.value);
+
+    if (!name) return showToast('Please enter your name.');
+
+    const res = await fetch(`${API}/profile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: currentUser.email, name, branch, bio, domains, skills: userSkills })
+    });
+
+    if (res.ok) {
+      currentUser = { ...currentUser, name, branch, bio, domains, skills: userSkills };
+      localStorage.setItem('cs_user', JSON.stringify(currentUser));
+      syncAuthUI();
+      showToast('Student profile saved!');
+      showPage('projects');
+    }
+  });
+
+  // ================= PROJECTS & TEAM MATCHING =================
+  document.getElementById('projForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const topic = document.getElementById('pjT').value.trim();
+    const domain = document.getElementById('pjD').value;
+    const size = document.getElementById('pjS').value;
+    const reqSkills = Array.from(document.querySelectorAll('#reqPicks input:checked')).map(i => i.value);
+
+    if (!topic || domain === 'Select' || size === 'Select') {
+      return showToast('Please complete topic, domain, and team size.');
+    }
+
+    currentTeam.topic = topic;
+    currentTeam.domain = domain;
+    currentTeam.size = Number(size);
+    currentTeam.requiredSkills = reqSkills;
+    if (currentTeam.members.length === 0 && currentUser) {
+      currentTeam.members = [{ name: currentUser.name, email: currentUser.email, role: 'Team Lead' }];
+    }
+    renderTeamSidebar();
+
+    const res = await fetch(`${API}/users`);
+    const allUsers = await res.json();
+    const candidates = allUsers.filter(u => u.role !== 'faculty' && (!currentUser || u.email !== currentUser.email));
+
+    const grid = document.getElementById('matchGrid');
+    document.getElementById('results').hidden = false;
+
+    if (candidates.length === 0) {
+      grid.innerHTML = `<p class="empty">No other students registered yet.</p>`;
+      return;
+    }
+
+    grid.innerHTML = candidates.map(u => {
+      const uSkillNames = (u.skills || []).map(s => s.name.toLowerCase());
+      const matched = reqSkills.filter(r => uSkillNames.includes(r.toLowerCase()));
+      const score = reqSkills.length ? Math.min(98, 60 + Math.round((matched.length / reqSkills.length) * 38)) : 80;
+
+      return `
+        <div class="card match-card">
+          <div class="match-top">
+            <div class="avatar">${initials(u.name)}</div>
+            <div><strong>${u.name}</strong><span>${u.branch || 'Student'}</span></div>
+            <div class="score" style="--p:${score}"><b>${score}%</b></div>
+          </div>
+          <p>${u.bio || 'Ready to collaborate on projects.'}</p>
+          <div class="chips">${(u.skills || []).map(s => `<span class="chip chip-cyan">${s.name}</span>`).join('')}</div>
+          <button class="btn btn-ghost" type="button" onclick='inviteMember(${JSON.stringify(u)})'>Add to Team</button>
+        </div>
+      `;
+    }).join('');
+  });
+
+  window.inviteMember = function(user) {
+    if (currentTeam.members.length >= currentTeam.size) return showToast('Team is already full!');
+    if (currentTeam.members.some(m => m.email === user.email)) return showToast(`${user.name} is already on your team.`);
+    currentTeam.members.push({ name: user.name, email: user.email, role: user.branch || 'Member' });
+    renderTeamSidebar();
+    showToast(`${user.name} added to team!`);
+  };
+
+  function renderTeamSidebar() {
+    document.getElementById('tTopic').textContent = currentTeam.topic || 'Not posted yet';
+    document.getElementById('tDomain').textContent = currentTeam.domain || '-';
+    document.getElementById('tCount').textContent = `${currentTeam.members.length} of ${currentTeam.size}`;
+
+    document.getElementById('members').innerHTML = currentTeam.members.map(m => `
+      <div class="member">
+        <div class="avatar">${initials(m.name)}</div>
+        <div><strong>${m.name}</strong><span>${m.role}</span></div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('confirmTeam').addEventListener('click', async () => {
+    if (!currentTeam.topic) return showToast('Fill out the project requirement form first.');
+
+    const res = await fetch(`${API}/projects`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        creator_email: currentUser ? currentUser.email : 'guest@college.edu',
+        creator_role: currentUser ? currentUser.role : 'student',
+        topic: currentTeam.topic,
+        domain: currentTeam.domain,
+        team_size: currentTeam.size,
+        required_skills: currentTeam.requiredSkills,
+        members: currentTeam.members
+      })
+    });
+
+    if (res.ok) {
+      showToast('Project submitted for faculty review!');
+      loadOpenProjects();
+    }
+  });
+
+  async function loadOpenProjects() {
+    const res = await fetch(`${API}/projects`);
+    const projects = await res.json();
+    const grid = document.getElementById('openGrid');
+    const badge = document.getElementById('openBadge');
+
+    if (projects.length > 0) {
+      badge.hidden = false;
+      badge.textContent = projects.length;
+    }
+
+    if (projects.length === 0) {
+      grid.innerHTML = `<p class="empty">No projects posted yet.</p>`;
+      return;
+    }
+
+    grid.innerHTML = projects.map(p => {
+      const filled = p.members.length;
+      const pct = Math.min(100, Math.round((filled / p.team_size) * 100));
+      return `
+        <div class="card open-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <small>${p.domain}</small>
+            <span class="chip ${p.status === 'Approved & Mentored' || p.status === 'Faculty Sponsored' ? 'chip-green' : 'chip-cyan'}">${p.status}</span>
+          </div>
+          <h3>${p.topic}</h3>
+          <small>Faculty Mentor: <b>${p.mentor_name}</b></small>
+          <div class="chips">${(p.required_skills || []).map(s => `<span class="chip">${s}</span>`).join('')}</div>
+          <div class="open-meta"><span>Spots filled</span><span>${filled} / ${p.team_size}</span></div>
+          <div class="bar"><i style="width:${pct}%"></i></div>
+          <button class="btn btn-ghost" type="button" onclick="joinProject(${p.id})" ${filled >= p.team_size ? 'disabled' : ''}>
+            ${filled >= p.team_size ? 'Team Full' : 'Join Project'}
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.joinProject = async function(projectId) {
+    if (!currentUser) return showToast('Please sign in to join a project.');
+    const res = await fetch(`${API}/projects/${projectId}/join`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        member: { name: currentUser.name, email: currentUser.email, role: currentUser.branch || 'Member' }
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) return showToast(data.error);
+    showToast('Joined project team!');
+    loadOpenProjects();
+  };
+
+  // ================= COMMUNITIES CHAT =================
+  function renderRooms() {
+    const list = document.getElementById('roomList');
+    list.innerHTML = ROOMS.map(r => `
+      <button type="button" class="room ${r.name === activeRoom ? 'on' : ''}" onclick="selectRoom('${r.name}')">
+        <div class="avatar">${initials(r.name)}</div>
+        <div><strong>${r.name}</strong><span>${r.info}</span></div>
+      </button>
+    `).join('');
+  }
+
+  window.selectRoom = function(roomName) {
+    activeRoom = roomName;
+    renderRooms();
+    document.getElementById('chatLayout').classList.add('open');
+    loadMessages(roomName);
+  };
+
+  document.getElementById('backBtn').addEventListener('click', () => {
+    document.getElementById('chatLayout').classList.remove('open');
+  });
+
+  async function loadMessages(roomName) {
+    const roomObj = ROOMS.find(r => r.name === roomName) || ROOMS[0];
+    document.getElementById('chAv').textContent = initials(roomObj.name);
+    document.getElementById('chName').textContent = roomObj.name;
+    document.getElementById('chInfo').textContent = roomObj.info;
+
+    const res = await fetch(`${API}/messages/${encodeURIComponent(roomName)}`);
+    const msgs = await res.json();
+    const box = document.getElementById('messages');
+
+    box.innerHTML = msgs.map(m => {
+      const displaySender = currentUser && currentUser.role === 'faculty' ? `${currentUser.name} (Faculty)` : (currentUser ? currentUser.name : 'Guest');
+      const isMine = m.sender === displaySender || (currentUser && m.sender === currentUser.name);
+      return `
+        <div class="bubble ${isMine ? 'out' : 'in'}">
+          ${!isMine ? `<b>${m.sender}</b>` : ''}
+          ${m.text}
+        </div>
+      `;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  document.getElementById('composer').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = document.getElementById('msgIn');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const senderName = currentUser
+      ? (currentUser.role === 'faculty' ? `${currentUser.name} (Faculty)` : currentUser.name)
+      : 'Guest Student';
+
+    await fetch(`${API}/messages`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ room: activeRoom, sender: senderName, text })
+    });
+
+    input.value = '';
+    loadMessages(activeRoom);
+  });
+
+  window.addEventListener('load', () => {
+    renderChipPicks('domainPicks', DOMAINS);
+    renderChipPicks('reqPicks', SKILL_OPTIONS);
+    renderRooms();
+    syncAuthUI();
+    showPage('account');
+  });
+</script>
+</body>
+</html>

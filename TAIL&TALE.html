@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TAIL &amp; TALE — Every Bird Has a Tail. Every Bird Has a Tale.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    // Custom Ivory, Terracotta & Warm Gold theme for Tailwind CSS
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { serif: ['Playfair Display', 'Georgia', 'serif'], sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'] },
+          colors: {
+            ivory: { 50: '#FFFFF9', 100: '#FDFBF4', 200: '#F6EFE0', 300: '#EADCC2', 400: '#D6C29F' },
+            terracotta: { 50: '#FDF4F0', 100: '#FAE4DA', 400: '#E27D5B', 500: '#C85A32', 600: '#B04825', 700: '#8C361A', 800: '#6B2712', 900: '#4A1A0C', 950: '#331007' },
+            gold: { 50: '#FEF9EC', 100: '#FBF0D1', 300: '#F2CF7E', 400: '#E6B349', 500: '#D49A2A', 600: '#B57C18', 700: '#8F5E0E' },
+            umber: '#2D1F1A',
+            taupe: '#6E5D53'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; background-color: #FDFBF4; color: #2D1F1A; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F6EFE0; }
+    ::-webkit-scrollbar-thumb { background: #D49A2A; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #B04825; }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-view { animation: fadeSlideUp 0.28s ease-out forwards; }
+    .modal-overlay { background-color: rgba(51, 16, 7, 0.82); backdrop-filter: blur(5px); }
+  </style>
+</head>
+<body class="bg-ivory-100 text-umber font-sans antialiased selection:bg-terracotta-600 selection:text-ivory-50">
+  <!-- ==================== STICKY NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-terracotta-900 text-ivory-50 border-b border-terracotta-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between py-3.5 gap-3">
+        <!-- Brand Logo -->
+        <button onclick="switchPage('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-terracotta-500 to-gold-500 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform shrink-0">
+            <svg class="w-7 h-7 text-ivory-50" viewBox="0 0 36 36" fill="none">
+              <path d="M30 6C23.5 6.8 16.5 11.2 12.2 17.8C9.8 21.5 8 25.8 7.2 30.8L9.8 29.2C10.8 26 12.4 23.2 14.5 21C18 21.5 21.8 20.4 24.8 17.6C22.4 18 20 17.8 18 17C21.4 16 24.8 14 27.4 11C25.5 11.2 23.5 11 21.8 10.4C25.2 9.4 28 7.8 30 6Z" fill="currentColor"/>
+              <path d="M6.2 21.2C9.8 18.6 13.8 14 16.8 9.4C12.8 10.4 8.8 13.5 6.8 17.6C6.4 18.8 6.1 20 6.2 21.2Z" fill="#FBF0D1" fill-opacity="0.92"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-serif text-xl sm:text-2xl font-extrabold tracking-tight text-ivory-50 block leading-none">TAIL <span class="text-gold-400">&amp;</span> TALE</span>
+            <span class="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-ivory-300 font-semibold mt-1 block">Ornithology Guide</span>
+          </div>
+        </button>
+        <!-- Desktop Links -->
+        <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+          <button onclick="switchPage('home')" data-page="home" class="nav-link px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors bg-terracotta-800 text-gold-400">Home</button>
+          <button onclick="switchPage('category')" data-page="category" class="nav-link px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors text-ivory-200 hover:text-ivory-50 hover:bg-terracotta-800">Category</button>
+          <button onclick="switchPage('habitats')" data-page="habitats" class="nav-link px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors text-ivory-200 hover:text-ivory-50 hover:bg-terracotta-800">Habitats</button>
+          <button onclick="switchPage('characteristics')" data-page="characteristics" class="nav-link px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors text-ivory-200 hover:text-ivory-50 hover:bg-terracotta-800">Characteristics</button>
+          <button onclick="switchPage('identifier')" data-page="identifier" class="nav-link ml-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-gold-500 hover:bg-gold-400 text-terracotta-950 shadow-md transition-all flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            Bird Identifier
+          </button>
+        </nav>
+        <!-- Mobile Buttons -->
+        <div class="flex items-center gap-2 md:hidden">
+          <button onclick="switchPage('identifier')" class="px-3 py-2 rounded-xl text-xs font-bold bg-gold-500 text-terracotta-950 shadow">Bird Identifier</button>
+          <button onclick="toggleMobileNav()" class="p-2.5 rounded-xl bg-terracotta-800 text-ivory-100 hover:bg-terracotta-700" aria-label="Toggle Menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+      </div>
+      <!-- Mobile Menu -->
+      <div id="mobileNav" class="hidden md:hidden pb-4 pt-2 border-t border-terracotta-800 space-y-1">
+        <button onclick="switchPage('home'); toggleMobileNav()" class="block w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-ivory-100 hover:bg-terracotta-800">Home</button>
+        <button onclick="switchPage('category'); toggleMobileNav()" class="block w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-ivory-100 hover:bg-terracotta-800">Category</button>
+        <button onclick="switchPage('habitats'); toggleMobileNav()" class="block w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-ivory-100 hover:bg-terracotta-800">Habitats</button>
+        <button onclick="switchPage('characteristics'); toggleMobileNav()" class="block w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-ivory-100 hover:bg-terracotta-800">Characteristics</button>
+        <button onclick="switchPage('identifier'); toggleMobileNav()" class="block w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-gold-400 hover:bg-terracotta-800">Bird Identifier</button>
+      </div>
+    </div>
+  </header>
+  <!-- ==================== MAIN CONTENT (5 PAGES) ==================== -->
+  <main class="pb-12">
+    <!-- PAGE 1: HOME -->
+    <section id="page-home" class="page-view animate-view">
+      <div class="relative bg-terracotta-900 overflow-hidden">
+        <div class="absolute inset-0">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Indian_Paradise_Flycatcher_(Terpsiphone_paradisi)_-_Male_(white_morph).jpg?width=1600" onerror="applySvgFallback(this, 'indian-paradise-flycatcher')" alt="Indian Paradise Flycatcher" class="w-full h-full object-cover object-center opacity-35 scale-105" />
+          <div class="absolute inset-0 bg-gradient-to-r from-terracotta-950 via-terracotta-900/90 to-terracotta-900/45"></div>
+        </div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
+          <div class="max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-xs font-bold uppercase tracking-widest mb-5">
+              <span class="w-2 h-2 rounded-full bg-gold-400"></span> Ornithology Guide &amp; Field Companion
+            </div>
+            <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-extrabold text-ivory-50 leading-tight mb-4">Discover, Identify &amp; Understand the World’s Birds</h1>
+            <p class="font-serif italic text-xl sm:text-2xl text-gold-300 mb-6">“Every Bird Has a Tail. Every Bird Has a Tale.”</p>
+            <p class="text-ivory-200 text-base sm:text-lg leading-relaxed max-w-2xl mb-8">Explore 20 iconic bird species across wetlands, migratory flyways, ancient forests, high Himalayan peaks, and open grasslands—complete with enlarged field photography, anatomical breakdowns, and an interactive diagnostic key.</p>
+            <div class="flex flex-wrap gap-3.5">
+              <button onclick="switchPage('identifier')" class="px-6 py-3.5 rounded-2xl bg-gold-500 hover:bg-gold-400 text-terracotta-950 font-bold text-sm sm:text-base shadow-lg transition-all flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                Open Bird Identifier
+              </button>
+              <button onclick="switchPage('habitats')" class="px-6 py-3.5 rounded-2xl bg-terracotta-800/90 hover:bg-terracotta-700 text-ivory-50 border border-terracotta-600 font-semibold text-sm sm:text-base transition-all">Explore Habitats &amp; Birds &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- About TAIL & TALE -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-10">
+        <div class="bg-ivory-50 rounded-3xl shadow-xl border border-ivory-300 p-6 sm:p-10">
+          <div class="text-center max-w-2xl mx-auto mb-8">
+            <span class="text-xs font-bold uppercase tracking-widest text-terracotta-600">Our Philosophy</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-terracotta-900 mt-1">About TAIL &amp; TALE</h2>
+            <p class="text-taupe text-sm sm:text-base mt-2">Why we named our ornithological platform after two homophones that define every avian species on Earth.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-ivory-100 rounded-2xl p-6 sm:p-7 border border-ivory-300">
+              <div class="flex items-center gap-3.5 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-terracotta-900 text-gold-400 flex items-center justify-center font-serif font-extrabold text-xl shrink-0">TAIL</div>
+                <div>
+                  <h3 class="font-serif text-xl font-bold text-terracotta-900">Form, Anatomy &amp; Field Identity</h3>
+                  <span class="text-xs font-semibold text-terracotta-600 uppercase tracking-wider">The Physical Signature</span>
+                </div>
+              </div>
+              <p class="text-sm sm:text-base text-umber/90 leading-relaxed">A bird’s <strong>tail</strong>—from the flowing white ribbon streamers of an Indian Paradise Flycatcher to the notched rudder of an Amur Falcon—is a masterwork of evolutionary engineering. Studying tail shape, beak geometry, plumage color, and skeletal structure allows field naturalists to identify species in seconds.</p>
+            </div>
+            <div class="bg-ivory-100 rounded-2xl p-6 sm:p-7 border border-ivory-300">
+              <div class="flex items-center gap-3.5 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-terracotta-600 text-ivory-50 flex items-center justify-center font-serif font-extrabold text-xl shrink-0">TALE</div>
+                <div>
+                  <h3 class="font-serif text-xl font-bold text-terracotta-900">Ecology, Migration &amp; Survival Story</h3>
+                  <span class="text-xs font-semibold text-gold-600 uppercase tracking-wider">The Living Narrative</span>
+                </div>
+              </div>
+              <p class="text-sm sm:text-base text-umber/90 leading-relaxed">Every species carries an extraordinary <strong>tale</strong>—whether it is the Amur Falcon crossing the open Arabian Sea on a transoceanic migration, the Great Hornbill sealing its nest inside old-growth forest cavities, or the Lesser Florican leaping above monsoon grasslands to court a mate.</p>
+            </div>
+          </div>
+
+          <div class="mt-8 pt-8 border-t border-ivory-300 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-8">
+              <h3 class="font-serif text-2xl font-bold text-terracotta-900 mb-2">About This Ornithology Website</h3>
+              <p class="text-sm sm:text-base text-taupe leading-relaxed"><strong>TAIL &amp; TALE</strong> is an interactive digital field guide built for students, researchers, wildlife photographers, and backyard birdwatchers. Navigate through five ecological bird categories, click any bird photograph in the <strong>Habitats</strong> explorer to enlarge imagery and inspect field tips, compare anatomical traits on the <strong>Characteristics</strong> page, or narrow down mystery sightings with the <strong>Bird Identifier</strong>.</p>
+            </div>
+            <div class="lg:col-span-4 grid grid-cols-3 gap-3 text-center">
+              <div class="bg-terracotta-900 text-ivory-50 rounded-2xl p-4"><div class="font-serif text-2xl sm:text-3xl font-bold text-gold-400">20</div><div class="text-[11px] uppercase tracking-wider text-ivory-300 mt-1">Curated Birds</div></div>
+              <div class="bg-terracotta-900 text-ivory-50 rounded-2xl p-4"><div class="font-serif text-2xl sm:text-3xl font-bold text-terracotta-400">5</div><div class="text-[11px] uppercase tracking-wider text-ivory-300 mt-1">Categories</div></div>
+              <div class="bg-terracotta-900 text-ivory-50 rounded-2xl p-4"><div class="font-serif text-2xl sm:text-3xl font-bold text-ivory-50">4</div><div class="text-[11px] uppercase tracking-wider text-ivory-300 mt-1">ID Filters</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Key Facts -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+        <div class="mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-terracotta-600">Avian Diversity Overview</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-terracotta-900 mt-1">Key Facts About Birds &amp; Major Categories</h2>
+          <p class="text-taupe text-sm sm:text-base mt-2 max-w-3xl">Birds (Class <em>Aves</em>) are warm-blooded, feathered vertebrates with toothless beaked jaws, lightweight pneumatic skeletons, and hard-shelled eggs.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-ivory-50 rounded-2xl p-6 border border-ivory-300 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-terracotta-600 mb-1">Global Species Count</div>
+            <div class="font-serif text-2xl font-bold text-terracotta-900 mb-2">~11,000+ Living Species</div>
+            <p class="text-sm text-taupe leading-relaxed">Classified into roughly <strong>40 taxonomic orders</strong> and over <strong>250 families</strong>, with passerines (perching songbirds) representing more than half of all living bird species.</p>
+          </div>
+          <div class="bg-ivory-50 rounded-2xl p-6 border border-ivory-300 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-gold-600 mb-1">Ecological Guilds</div>
+            <div class="font-serif text-2xl font-bold text-terracotta-900 mb-2">5 Major Habitat &amp; Lifestyle Groups</div>
+            <p class="text-sm text-taupe leading-relaxed">Ornithologists group birds by ecological niche: <strong>Water Birds</strong>, <strong>Migratory Birds</strong>, <strong>Forest &amp; Woodland Birds</strong>, <strong>Mountain Birds</strong>, and <strong>Grassland Birds</strong>.</p>
+          </div>
+          <div class="bg-ivory-50 rounded-2xl p-6 border border-ivory-300 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-terracotta-700 mb-1">Evolutionary Hallmarks</div>
+            <div class="font-serif text-2xl font-bold text-terracotta-900 mb-2">Feathers, Pneumatic Bones &amp; Beaks</div>
+            <p class="text-sm text-taupe leading-relaxed">Every bird possesses keratinous feathers for flight and insulation, hollow air-sac-connected bones for lift, and a specialized bill adapted to its exact diet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- PAGE 2: CATEGORY -->
+    <section id="page-category" class="page-view hidden animate-view py-10 sm:py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-terracotta-600">Taxonomic &amp; Ecological Classification</span>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-terracotta-900 mt-1">Bird Categories</h1>
+          <p class="text-taupe mt-2 max-w-3xl">Explore our five major avian categories. Click any category or bird card to open its habitat profile and enlarge field photographs.</p>
+        </div>
+        <div id="categoryShowcaseContainer" class="space-y-8"></div>
+      </div>
+    </section>
+    <!-- PAGE 3: HABITATS -->
+    <section id="page-habitats" class="page-view hidden animate-view py-10 sm:py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-terracotta-600">Interactive Biome &amp; Species Explorer</span>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-terracotta-900 mt-1">Bird Habitats</h1>
+          <p class="text-taupe mt-2 max-w-3xl">Select a habitat category below to view its resident birds. <strong>Click any bird photograph</strong> to enlarge the image and inspect full field identification tips, plumage, diet, and nesting ecology.</p>
+        </div>
+        <div id="habitatCategorySelector" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-8"></div>
+        <div id="activeHabitatHeader" class="bg-terracotta-900 text-ivory-50 rounded-3xl p-6 sm:p-8 mb-8 border border-terracotta-800 shadow-lg"></div>
+        <div id="habitatBirdsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12"></div>
+        <div class="bg-ivory-50 rounded-3xl p-6 sm:p-8 border border-ivory-300 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-terracotta-600">Next Step in Ornithology</span>
+            <h3 class="font-serif text-2xl font-bold text-terracotta-900 mt-1">Compare Beaks, Feathers, Skeletons &amp; Eggs</h3>
+            <p class="text-sm text-taupe mt-1">Switch to the Characteristics section to inspect anatomical structures, feather types, plumage colors, skeleton types, and egg dimensions for all 20 birds.</p>
+          </div>
+          <button onclick="switchPage('characteristics')" class="px-6 py-3.5 rounded-2xl bg-terracotta-600 hover:bg-terracotta-500 text-ivory-50 font-bold text-sm shadow-md transition-all shrink-0 flex items-center gap-2">Characteristics &rarr;</button>
+        </div>
+      </div>
+    </section>
+    <!-- PAGE 4: CHARACTERISTICS -->
+    <section id="page-characteristics" class="page-view hidden animate-view py-10 sm:py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-terracotta-600">Avian Anatomy &amp; Morphology</span>
+            <h1 class="font-serif text-3xl sm:text-4xl font-bold text-terracotta-900 mt-1">Bird Characteristics</h1>
+            <p class="text-taupe mt-2 max-w-2xl">Detailed biological breakdown of each species’ <strong>beak structure</strong>, <strong>feather types</strong>, <strong>primary plumage color</strong>, <strong>skeleton type</strong>, and <strong>egg type &amp; size</strong>.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <select id="charCategoryFilter" onchange="filterCharacteristics()" class="px-4 py-2.5 rounded-xl bg-ivory-50 border border-ivory-300 text-sm font-semibold text-terracotta-900 focus:outline-none focus:border-terracotta-600">
+              <option value="All">All 5 Categories (20 Birds)</option>
+              <option value="Water Birds">Water Birds</option>
+              <option value="Migratory Birds">Migratory Birds</option>
+              <option value="Forest & Woodland Birds">Forest &amp; Woodland Birds</option>
+              <option value="Mountain Birds">Mountain Birds</option>
+              <option value="Grassland Birds">Grassland Birds</option>
+            </select>
+            <button id="clearCharFocusBtn" onclick="clearCharacteristicFocus()" class="hidden px-4 py-2.5 rounded-xl bg-terracotta-900 text-gold-400 text-xs font-bold uppercase tracking-wider">Show All Birds</button>
+          </div>
+        </div>
+        <div id="characteristicsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+      </div>
+    </section>
+    <!-- PAGE 5: BIRD IDENTIFIER -->
+    <section id="page-identifier" class="page-view hidden animate-view py-10 sm:py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+          <div class="inline-block px-3 py-1 rounded-lg bg-terracotta-900 text-gold-400 text-xs font-extrabold uppercase tracking-[0.2em] mb-2">INTERACTIVE DIAGNOSTIC KEY</div>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-terracotta-900">Bird Identification Tool</h1>
+          <p class="text-taupe text-base mt-1.5">Select one or more observed field traits below to narrow down matching bird species.</p>
+        </div>
+
+        <div class="bg-ivory-50 rounded-3xl border border-ivory-300 shadow-lg p-6 sm:p-8 mb-10">
+          <div class="flex items-center justify-between pb-5 mb-6 border-b border-ivory-300">
+            <span class="text-xs font-bold uppercase tracking-wider text-terracotta-700">Field Observation Traits (4 Criteria)</span>
+            <button onclick="clearIdentifierFilters()" class="px-4 py-2 rounded-xl bg-ivory-200 hover:bg-terracotta-600 text-terracotta-900 hover:text-ivory-50 border border-ivory-300 text-xs font-bold transition-colors flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+              Clear Filter
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-7">
+            <div><label class="block text-xs font-extrabold uppercase tracking-wider text-terracotta-900 mb-3">1. Body Color</label><div id="idColorOptions" class="flex flex-wrap gap-2"></div></div>
+            <div><label class="block text-xs font-extrabold uppercase tracking-wider text-terracotta-900 mb-3">2. Bird Size</label><div id="idSizeOptions" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div></div>
+            <div><label class="block text-xs font-extrabold uppercase tracking-wider text-terracotta-900 mb-3">3. Habitat</label><div id="idHabitatOptions" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div></div>
+            <div><label class="block text-xs font-extrabold uppercase tracking-wider text-terracotta-900 mb-3">4. Beak Type</label><div id="idBeakOptions" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div></div>
+          </div>
+          <div class="mt-8 pt-5 border-t border-ivory-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div id="idSelectionPreview" class="text-xs text-taupe font-medium">No traits selected yet — select one or more traits above and click Find Bird.</div>
+            <button onclick="executeFindBird()" class="self-end px-7 py-3.5 rounded-2xl bg-terracotta-600 hover:bg-terracotta-500 text-ivory-50 font-bold text-sm shadow-lg transition-all flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              Find Bird
+            </button>
+          </div>
+        </div>
+        <!-- Hidden until user selects traits and clicks Find Bird -->
+        <div id="identifierResultsSection" class="hidden">
+          <div class="flex items-center justify-between mb-5"><h2 id="identifierResultsHeading" class="font-serif text-2xl font-bold text-terracotta-900">Matching Bird Species</h2></div>
+          <div id="identifierResultsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <!-- ==================== ENLARGED BIRD MODAL ==================== -->
+  <div id="birdDetailModal" class="hidden fixed inset-0 z-50 modal-overlay overflow-y-auto p-3 sm:p-6 flex items-start justify-center" onclick="closeBirdModalBackdrop(event)">
+    <div class="bg-ivory-100 w-full max-w-4xl rounded-3xl shadow-2xl border border-ivory-300 overflow-hidden my-4 sm:my-8 animate-view" onclick="event.stopPropagation()">
+      <div id="birdDetailModalBody"></div>
+    </div>
+  </div>
+  <!-- ==================== JAVASCRIPT DATA & LOGIC ==================== -->
+  <script>
+    const WIKI = "https://commons.wikimedia.org/wiki/Special:FilePath/";
+
+    // Helper function to create each bird object cleanly
+    function makeBird(id, name, scientificName, category, file, regions, identificationTips, sizeAndPlumage, habitatPreference, foodAndDiet, breedingAndNesting, beak, featherTypes, mainColor, skeletonType, eggTypeAndSize, colors, size, habitat, beakType, svg) {
+      const photoUrl = file.indexOf("images/") === 0 ? file : (WIKI + file + "?width=1024");
+      return {
+        id: id, name: name, scientificName: scientificName, category: category,
+        photo: photoUrl,
+        regions: regions, identificationTips: identificationTips,
+        sizeAndPlumage: sizeAndPlumage, habitatPreference: habitatPreference,
+        foodAndDiet: foodAndDiet, breedingAndNesting: breedingAndNesting,
+        characteristics: { beak: beak, featherTypes: featherTypes, mainColor: mainColor, skeletonType: skeletonType, eggTypeAndSize: eggTypeAndSize },
+        filterTraits: { colors: colors, size: size, habitat: habitat, beak: beakType },
+        svg: svg // [bgColor, bodyColor, wingColor, beakColor, hasCrest]
+      };
+    }
+    // 20 Curated Bird Species across 5 Categories
+    const BIRDS = [
+      // 1. WATER BIRDS
+      makeBird("greater-flamingo", "Greater Flamingo", "Phoenicopterus roseus", "Water Birds",
+        "images/greater-flamingo.jpg",
+        "Indian Subcontinent (Rann of Kutch, Chilika, Sambhar), Mediterranean Basin, Africa, and the Middle East.",
+        "Tallest and palest of all flamingos; distinguished by its pink-and-black down-curved bill, extraordinarily long pink legs, and crimson-and-black wing coverts visible in flight.",
+        "Height: 110–150 cm | Wingspan: 140–170 cm | Weight: 2.0–4.1 kg. Silky pinkish-white body plumage, scarlet underwing coverts, and black primary flight feathers.",
+        "Shallow saline lagoons, coastal mudflats, salt pans, alkaline lakes, and brackish estuaries.",
+        "Brine shrimp, blue-green algae, diatoms, aquatic insect larvae, and small mollusks filtered upside-down through comb-like bill lamellae.",
+        "Breeds in dense colonies of thousands; builds a truncated cone mound of mud up to 40 cm high and lays a single chalky white egg incubated by both parents.",
+        "Specialized bent, down-curved filter-feeding bill with fine hair-like lamellae and a black tip.",
+        "Dense waterproof contour feathers, black primary remiges, scarlet wing coverts, and short rounded tail rectrices.",
+        "Pinkish-white body with crimson wing patches and black flight tips.",
+        "Pneumatic avian skeleton with 19 elongated cervical (neck) vertebrae and ultra-long fused tarsometatarsus leg bones.",
+        "Single chalky white oval egg with a rough powdery coating; ~88 × 54 mm.",
+        ["Pink / Red", "White"], "Large (> 55 cm)", "Wetlands", "Flat / Broad", ["#4A1A0C", "#F4A698", "#C85A32", "#331007", false]),
+
+      makeBird("white-throated-kingfisher", "White-throated Kingfisher", "Halcyon smyrnensis", "Water Birds",
+        "images/white-throated-kingfisher.jpg",
+        "Widespread across the Indian Subcontinent, Southeast Asia, Turkey, and the Middle East.",
+        "Unmistakable bright turquoise-blue back and tail contrasting with a rich chocolate-brown head and belly, a crisp snow-white throat/breast shield, and a heavy coral-red dagger bill.",
+        "Length: 27–28 cm | Wingspan: 40–42 cm | Weight: 80–110 g. Electric turquoise wings/rump, chestnut-brown head and flanks, white bib, and flashing white wing patches in flight.",
+        "Rivers, ponds, paddy fields, marshes, canals, and surprisingly far from water in open woodland edges and urban gardens.",
+        "Fish, frogs, tadpoles, crabs, large grasshoppers, beetles, lizards, and small rodents.",
+        "Excavates a horizontal tunnel (50–90 cm long) into a vertical earthen riverbank; lays 4–7 glossy round white eggs.",
+        "Long, heavy, straight coral-red dagger-shaped spear bill built for seizing slippery prey.",
+        "Iridescent turquoise-blue contour feathers, broad rounded remiges with white inner patches, and medium-length blue tail feathers.",
+        "Turquoise-blue upperparts, rich chocolate-brown head/belly, and pure white throat.",
+        "Compact pneumatic skeleton with reinforced cervical vertebrae to absorb plunge-dive impact and syndactyl (partially fused) forward toes.",
+        "4–7 spherical, glossy white eggs; ~29 × 26 mm.",
+        ["Blue", "Brown", "White"], "Medium (25–55 cm)", "Wetlands", "Long / Pointed", ["#4A1A0C", "#D49A2A", "#8C361A", "#C85A32", false]),
+
+      makeBird("black-headed-ibis", "Black-headed Ibis", "Threskiornis melanocephalus", "Water Birds",
+        "images/black-headed-ibis.jpg",
+        "India, Sri Lanka, Nepal, Bangladesh, Myanmar, Thailand, and parts of East Asia.",
+        "Large snow-white wading bird with a bare, matte-black head and neck, a long down-curved black bill, and ornamental grey-fringed plumes over the lower back in breeding season.",
+        "Length: 65–76 cm | Wingspan: 115–125 cm | Weight: 1.3–1.5 kg. Pure white body plumage, bare black skin on head/neck, and a bare red skin patch visible under the raised wing.",
+        "Freshwater marshes, flooded grasslands, lakes, riverbanks, tidal mudflats, and irrigated agricultural fields.",
+        "Frogs, tadpoles, snails, aquatic insects, crustaceans, worms, and small fish probed from soft mud.",
+        "Nests colonially in trees standing in or near water alongside herons and storks; constructs a stick platform and lays 2–4 chalky bluish-white eggs.",
+        "Long, slender, decurved (downward-curving) black probing bill with sensitive tactile receptors at the tip.",
+        "Clean white contour plumage with lacy grey ornamental scapular plumes during breeding season; bald featherless head/neck.",
+        "Snow-white body with jet-black bare head, neck, bill, and legs.",
+        "Lightweight pneumatic wader skeleton with long legs, partially webbed front toes, and flexible neck vertebrae.",
+        "2–4 oval chalky bluish-white eggs occasionally lightly spotted with brown; ~64 × 43 mm.",
+        ["White", "Black"], "Large (> 55 cm)", "Wetlands", "Long / Pointed", ["#4A1A0C", "#FDFBF4", "#EADCC2", "#331007", false]),
+
+      makeBird("indian-skimmer", "Indian Skimmer", "Rynchops albicollis", "Water Birds",
+        "images/indian-skimmer.jpg",
+        "Major river systems of India (Chambal, Mahanadi, Ganges), Bangladesh, and Myanmar.",
+        "Unmistakable tern-like river bird with a black cap, white collar, and a knife-like bright orange-red bill whose lower mandible is dramatically longer than the upper mandible.",
+        "Length: 40–43 cm | Wingspan: 105–110 cm | Weight: 240–300 g. Glossy black crown and upperparts, crisp white forehead, collar, and underparts, and bright red legs.",
+        "Large, slow-flowing sandy rivers, river sandbars, estuaries, and coastal lagoons.",
+        "Small surface-swimming fish and aquatic crustaceans caught while flying low and slicing the water surface with its elongated lower mandible.",
+        "Nests in loose colonies on exposed mid-river sandbars during dry season; lays 3–4 buff-stone eggs blotched with dark brown in a shallow sand scrape.",
+        "Laterally compressed, scissor-like bright orange-red bill with a yellow tip; lower jaw extends 2–3 cm beyond the upper jaw.",
+        "Long, narrow, pointed primary wings for buoyant low-altitude flight and a short, slightly forked white tail.",
+        "Contrasting jet-black upperparts and pure white underparts with a vivid orange-red bill.",
+        "Aerodynamic pneumatic skeleton with reinforced jaw articulation and elongated wing bones for sustained skimming flight.",
+        "3–4 pale buff or greenish-stone oval eggs heavily blotched with brown; ~41 × 30 mm.",
+        ["Black", "White", "Yellow / Orange"], "Medium (25–55 cm)", "Wetlands", "Long / Pointed", ["#331007", "#4A1A0C", "#FDFBF4", "#E27D5B", false]),
+      // 2. MIGRATORY BIRDS
+      makeBird("rosy-starling", "Rosy Starling", "Pastor roseus", "Migratory Birds",
+        "Rosy_Starling_(Pastor_roseus).jpg",
+        "Breeds from Eastern Europe across Central Asia; migrates in massive flocks to winter across India and Sri Lanka.",
+        "Adult displays striking bubble-gum rose-pink back and belly sharply contrasting with a glossy black head, shaggy crest, wings, and tail, plus a pale pink-yellow bill.",
+        "Length: 19–22 cm | Wingspan: 37–40 cm | Weight: 60–90 g. Breeding adults are vibrant pink and glossy black; winter birds and juveniles are duller dusty-pink and brown.",
+        "Open agricultural plains, scrublands, thorn forests, fruiting groves, and grasslands.",
+        "Locusts, grasshoppers, beetles, figs, berries (mulberry, lantana), and flower nectar (silk-cotton and flame-of-the-forest trees).",
+        "Nomadic colonial breeder nesting in rock crevices, stone walls, or boulder scree in steppes; lays 4–6 glossy pale-blue eggs.",
+        "Medium-length, straight, sharply pointed conical bill—pinkish-yellow in summer, brownish in winter.",
+        "Glossy iridescent black crest and flight feathers paired with smooth rose-pink body contour plumage.",
+        "Rose-pink body with glossy black head, chest, wings, and tail.",
+        "Compact passerine pneumatic skeleton with strong prying jaw musculature ('open-bill probing') and agile perching feet.",
+        "4–6 glossy pale sky-blue oval eggs; ~28 × 21 mm.",
+        ["Pink / Red", "Black"], "Small (15–25 cm)", "Grasslands", "Short / Conical", ["#4A1A0C", "#E88D8D", "#331007", "#D49A2A", true]),
+
+      makeBird("bluethroat", "Bluethroat", "Luscinia svecica", "Migratory Birds",
+        "Luscinia_svecica_1_(Marek_Szczepanek).jpg",
+        "Breeds across northern Europe and subarctic Asia; migrates south to winter across the Indian Subcontinent and North Africa.",
+        "Robin-sized ground skulker with a bold white supercilium, rufous tail base panels visible when flicked, and—in breeding males—an electric cobalt-blue bib bordered by black, white, and chestnut.",
+        "Length: 13–14 cm | Wingspan: 20–22 cm | Weight: 15–23 g. Warm earth-brown upperparts, cobalt-blue throat with a central white or rufous spot, and chestnut-orange outer tail bases.",
+        "Dense reedbeds, marsh edges, wet scrub, willow thickets, and irrigated crop borders.",
+        "Beetles, caterpillars, ants, small aquatic invertebrates, spiders, and occasional autumn berries.",
+        "Builds a well-concealed cup nest of dry grass and moss on the ground under dense tundra or bog shrubs; lays 5–7 pale greenish-blue eggs speckled with reddish-brown.",
+        "Slender, straight, fine-pointed insectivorous bill built for picking tiny prey from mud and leaf litter.",
+        "Soft earth-brown contour feathers, jewel-like structural blue throat feathers, and rufous-based rectrices frequently cocked upward.",
+        "Earthy brown upperparts with a vibrant cobalt-blue and rufous-bordered throat bib.",
+        "Delicate, lightweight small-passerine pneumatic skeleton with slender tarsus legs adapted for hopping on ground cover.",
+        "5–7 oval pale blue-green eggs finely speckled with russet; ~19 × 14 mm.",
+        ["Blue", "Brown"], "Tiny (< 15 cm)", "Wetlands", "Long / Pointed", ["#4A1A0C", "#8C361A", "#E6B349", "#4A1A0C", false]),
+
+      makeBird("amur-falcon", "Amur Falcon", "Falco amurensis", "Migratory Birds",
+        "Amur_Falcon_male.jpg",
+        "Breeds in southeastern Siberia and northern China; migrates across Northeast India (Nagaland/Manipur) and over the Arabian Sea to winter in Southern Africa.",
+        "Compact migratory falcon: adult males are dark sooty-slate grey with bright rusty-rufous thighs/undertail and vivid orange-red eye-ring, cere, and feet; females have barred white underparts.",
+        "Length: 26–30 cm | Wingspan: 63–71 cm | Weight: 115–185 g. Males show stark white underwing coverts in flight contrasting with dark flight feathers.",
+        "Open wooded steppes, grasslands, forest edges, and agricultural plains during migration.",
+        "Flying termites, dragonflies, locusts, beetles, and moths—mostly caught mid-air on the wing.",
+        "Reuses abandoned stick nests of crows or magpies in open woodland trees; lays 3–4 buff-white eggs heavily speckled with reddish-brown.",
+        "Short, sharply hooked raptorial beak with a notched upper mandible ('tomial tooth') and bright orange-red cere.",
+        "Long, narrow, pointed falcon primary feathers designed for high-endurance transoceanic gliding and aerial insect hawking.",
+        "Sooty slate-grey plumage with chestnut-rufous vent and bright orange-red cere/legs (male).",
+        "High-strength pneumatic raptor skeleton with a deep keeled sternum anchoring powerful pectoral flight muscles.",
+        "3–4 rounded-oval yellowish-white eggs densely speckled with red-brown; ~35 × 28 mm.",
+        ["Grey", "Black", "Yellow / Orange"], "Medium (25–55 cm)", "Grasslands", "Hooked", ["#331007", "#6E5D53", "#C85A32", "#D49A2A", false]),
+
+      makeBird("osprey", "Osprey", "Pandion haliaetus", "Migratory Birds",
+        "Osprey_mg_9605.jpg",
+        "Cosmopolitan migrant—breeds across North America, Europe, and northern Asia; winters across India, Africa, and South America.",
+        "Large fish-eating raptor with a white head, dark brown eye-stripe, glossy dark brown back, pure white underparts, and long M-shaped angled wings with dark carpal patches.",
+        "Length: 52–60 cm | Wingspan: 150–180 cm | Weight: 1.2–2.0 kg. Crisp white belly, dark brown upperparts, golden-yellow eyes, and pale blue-grey legs.",
+        "Coastal estuaries, large rivers, reservoirs, lakes, and mangrove lagoons.",
+        "Almost exclusively live fish (99% of diet), captured via dramatic feet-first plunge dives into water.",
+        "Constructs a massive stick platform nest atop dead trees, coastal cliffs, or utility poles near water; lays 2–4 creamy-white eggs blotched with rich chestnut.",
+        "Deeply hooked, black raptorial bill with closable slit-like nostrils that prevent water entry during plunge dives.",
+        "Dense, oily waterproof plumage and long, gull-like angled primary flight feathers.",
+        "Dark chocolate-brown upperparts with a gleaming white head and underparts.",
+        "Specialized pneumatic raptor skeleton featuring a reversible outer toe (zygodactyl grip) and spiny footpads (spicules) to hold slippery fish.",
+        "2–4 oval creamy-white eggs richly blotched with reddish-brown; ~62 × 46 mm.",
+        ["Brown", "White"], "Large (> 55 cm)", "Wetlands", "Hooked", ["#4A1A0C", "#6B2712", "#FDFBF4", "#331007", true]),
+
+      // 3. FOREST & WOODLAND BIRDS
+      makeBird("indian-paradise-flycatcher", "Indian Paradise Flycatcher", "Terpsiphone paradisi", "Forest & Woodland Birds",
+        "Indian_Paradise_Flycatcher_(Terpsiphone_paradisi)_-_Male_(white_morph).jpg",
+        "Native across the Indian Subcontinent, Central Asia, and Myanmar.",
+        "Adult males possess a glossy jet-black crested head, cobalt-blue eye-ring and bill, and extraordinarily long twin central tail streamers (up to 30 cm) in either pure white or rufous morph.",
+        "Length: 19–22 cm (excluding up to 30 cm tail streamers) | Weight: 18–22 g. White-morph males are snow-white with black head; rufous-morph males and females are bright chestnut-rufous.",
+        "Shady deciduous and evergreen forests, bamboo groves, wooded gardens, and riverside orchards.",
+        "Flying insects (flies, moths, beetles, dragonflies) captured mid-air during graceful looping sallies from shaded perches.",
+        "Weaves a neat, compact cone-shaped cup nest of fine grass, moss, and cobwebs in a slender tree fork; lays 3–4 pinkish-white eggs speckled with reddish-brown.",
+        "Broad-based, slightly hooked cobalt-blue flycatching bill surrounded by prominent rictal bristles.",
+        "Glossy black crown crest feathers and two hyper-elongated central tail rectrices forming flowing ribbon streamers.",
+        "Pure white (or rich rufous-chestnut) plumage with a glossy jet-black head and crest.",
+        "Light, agile passerine pneumatic skeleton with short legs and delicate perching toes.",
+        "3–4 oval pinkish-white eggs speckled with brownish-red; ~20 × 15 mm.",
+        ["White", "Black", "Pink / Red"], "Small (15–25 cm)", "Forest", "Short / Conical", ["#331007", "#FDFBF4", "#4A1A0C", "#D49A2A", true]),
+
+      makeBird("malabar-whistling-thrush", "Malabar Whistling Thrush", "Myophonus horsfieldii", "Forest & Woodland Birds",
+        "Malabar_Whistling_Thrush_(Myophonus_horsfieldii).jpg",
+        "Endemic to Peninsular India—primarily the Western Ghats, Satpura range, and central Indian hill forests.",
+        "Known as the 'Whistling Schoolboy' for its rich, human-like melodious whistling song at dawn; glossy blue-black plumage with electric cobalt-blue forehead and shoulder patches.",
+        "Length: 25–30 cm | Wingspan: 42–46 cm | Weight: 100–130 g. Deep velvety blue-black body with iridescent azure-blue wing bends and brow.",
+        "Fast-flowing rocky hill streams, shaded evergreen ravines, and dense forest undergrowth.",
+        "Aquatic insects, freshwater crabs, snails, earthworms, frogs, and fallen forest berries.",
+        "Constructs a bulky cup nest of moss, roots, and mud anchored on rock ledges beside waterfalls or tree hollows; lays 3–4 pale salmon-buff speckled eggs.",
+        "Stout, strong, slightly hooked black thrush bill adapted for crushing snail shells and probing damp moss.",
+        "Velvety blue-black contour plumage with iridescent structural-blue shoulder and forehead patches.",
+        "Deep blue-black with luminous cobalt-blue forehead and shoulder highlights.",
+        "Sturdy terrestrial-perching passerine skeleton with strong tarsus bones for hopping across wet boulders.",
+        "3–4 oval pale pinkish-grey or salmon eggs speckled with reddish-brown; ~33 × 24 mm.",
+        ["Blue", "Black"], "Medium (25–55 cm)", "Forest", "Long / Pointed", ["#331007", "#4A1A0C", "#E6B349", "#331007", false]),
+
+      makeBird("great-hornbill", "Great Hornbill", "Buceros bicornis", "Forest & Woodland Birds",
+        "Buceros_bicornis_-Khao_Yai_National_Park-8.jpg",
+        "Western Ghats, Himalayan foothills, Northeast India, and mainland Southeast Asia.",
+        "Massive canopy giant with a huge curved yellow-and-black bill topped by a concave double-ridged casque, black body, white neck, white wingbars, and a white tail crossed by a bold black band.",
+        "Length: 95–120 cm | Wingspan: 150–180 cm | Weight: 2.1–4.0 kg. Impressive yellow-stained neck feathers (colored by preen gland oil) and loud whooshing wingbeats.",
+        "Tall, undisturbed old-growth tropical evergreen and moist deciduous rainforests.",
+        "Wild figs (keystone fruit), drupes, nutmeg, supplemented with lizards, tree frogs, insects, and small birds.",
+        "Female seals herself inside a natural tree cavity using mud and droppings, leaving only a narrow vertical slit through which the male feeds her and the 1–2 chicks.",
+        "Enormous curved yellow-orange bill surmounted by a hollow, U-shaped concave keratin casque.",
+        "Coarse black and white plumage lacking underwing coverts (producing loud rhythmic 'whoosh' sounds in flight) and long white rectrices with a black subterminal band.",
+        "Jet-black body with bright white neck, wingbars, tail, and vivid yellow casque.",
+        "Unique fused atlas-and-axis neck vertebrae to support the massive skull and casque, combined with spongy-hollow casque bone.",
+        "1–2 white oval eggs that become stained brown inside the sealed nest cavity; ~65 × 46 mm.",
+        ["Black", "White", "Yellow / Orange"], "Large (> 55 cm)", "Forest", "Long / Pointed", ["#4A1A0C", "#331007", "#FDFBF4", "#D49A2A", true]),
+
+      makeBird("greater-racket-tailed-drongo", "Greater Racket-tailed Drongo", "Dicrurus paradiseus", "Forest & Woodland Birds",
+        "Greater_Racket-tailed_Drongo_(Dicrurus_paradiseus)_by_Shantanu_Kuveskar.jpg",
+        "Western Ghats, Central India, Himalayas, Northeast India, and Southeast Asia.",
+        "Glossy metallic blue-black forest bird with a swept-back forehead crest and two bare wire-like outer tail shafts ending in twisted, paddle-shaped feather rackets.",
+        "Length: 32–35 cm (up to 60 cm including tail rackets) | Weight: 70–120 g. Iridescent blue-black plumage and ruby-red eyes.",
+        "Moist deciduous forests, teak plantations, bamboo jungles, and evergreen woodland edges.",
+        "Large forest insects (beetles, cicadas, moths, wasps) and flower nectar; frequently leads mixed-species bird flocks and mimics other birds' calls.",
+        "Suspends a deep, neat cup nest of twigs and cobwebs in a horizontal fork high in a forest tree; lays 3–4 creamy-white eggs blotched with reddish-brown.",
+        "Stout, slightly hooked black bill with a prominent notch near the tip and dense facial rictal bristles.",
+        "Iridescent metallic blue-black plumage, recurved forehead crest, and twin bare tail shafts terminating in webbed rackets.",
+        "Glossy metallic blue-black throughout.",
+        "Strong, agile passerine pneumatic skeleton with short legs and powerful perching claws.",
+        "3–4 oval creamy or pinkish-white eggs blotched with reddish-brown; ~28 × 20 mm.",
+        ["Black", "Blue"], "Medium (25–55 cm)", "Forest", "Hooked", ["#331007", "#4A1A0C", "#D49A2A", "#331007", true]),
+
+      // 4. MOUNTAIN BIRDS
+      makeBird("cheer-pheasant", "Cheer Pheasant", "Catreus wallichii", "Mountain Birds",
+        "Catreus_wallichii_-_Cheer_Pheasant.jpg",
+        "Endemic to the western and central Himalayas (Himachal Pradesh, Uttarakhand, Nepal, and northern Pakistan).",
+        "Cryptically barred buff-and-grey mountain pheasant lacking metallic iridescence, sporting a long shaggy backward-pointing crest, bare crimson facial skin, and a very long barred tail.",
+        "Length: 90–118 cm (males, including 45–58 cm tail) | Weight: 1.0–1.7 kg. Warm buff, grey, and black barred plumage.",
+        "Steep, craggy Himalayan grassy slopes interspersed with scrub, dwarf rhododendron, and open pine-oak cliffs (1,400–3,500 m elevation).",
+        "Roots, tubers, bulbs dug from mountain soil, plus seeds, berries, and alpine insects.",
+        "Monogamous ground nester; scrapes a shallow hollow sheltered by a boulder or grass tussock on steep slopes and lays 9–10 pale stone-buff eggs.",
+        "Stout, curved pale horn-colored galliform bill adapted for digging up tubers and roots in rocky soil.",
+        "Long wispy occipital crest feathers, cryptically barred contour plumage, and 18 long, graduated, strongly barred tail rectrices.",
+        "Warm buff-grey and rufous-tan barred with black, accented by bright crimson bare facial skin.",
+        "Heavy terrestrial galliform skeleton with robust leg bones, sharp tarsal spurs in males, and rounded short-burst flight wings.",
+        "9–10 oval pale yellowish-stone eggs finely speckled with reddish-brown; ~54 × 39 mm.",
+        ["Brown", "Grey"], "Large (> 55 cm)", "Mountains", "Short / Conical", ["#4A1A0C", "#8C361A", "#D6C29F", "#EADCC2", true]),
+
+      makeBird("himalayan-monal", "Himalayan Monal", "Lophophorus impejanus", "Mountain Birds",
+        "Himalayan_Monal_Male.jpg",
+        "High Himalayas from Afghanistan and Kashmir through Himachal Pradesh, Uttarakhand, Nepal, Sikkim, and Arunachal Pradesh.",
+        "Adult male is a dazzling rainbow of iridescent metallic green, copper-orange, royal blue, and purple with a spatula-tipped wire crest, white lower back patch, and cinnamon-rufous tail; females are mottled brown with a white throat.",
+        "Length: 60–72 cm | Wingspan: 85–95 cm | Weight: 1.8–2.4 kg. Stocky, heavy-bodied alpine pheasant.",
+        "Upper temperate oak-conifer forests, rhododendron thickets, and open alpine meadows (2,100–4,500 m elevation).",
+        "Tubers, roots, shoots, berries, acorns, and soil-dwelling insect larvae excavated from beneath snow and alpine turf.",
+        "Nests in a simple scrape beneath a rock overhang or fallen log; female lays 4–6 buff-white eggs speckled with reddish-brown.",
+        "Long, strong, curved dark horn upper mandible designed like a trowel for digging deep into frozen mountain soil.",
+        "Iridescent structural-color contour feathers, spatulate metallic-green crown plumes, and a broad square cinnamon-rufous tail.",
+        "Iridescent multi-colored metallic plumage (copper, emerald, sapphire) with a cinnamon tail (male); earthy mottled brown (female).",
+        "Robust, muscular galliform skeleton built for steep terrain locomotion and powerful digging.",
+        "4–6 oval buff-white eggs densely speckled with reddish-brown; ~63 × 45 mm.",
+        ["Blue", "Yellow / Orange", "Brown"], "Large (> 55 cm)", "Mountains", "Short / Conical", ["#331007", "#D49A2A", "#C85A32", "#6E5D53", true]),
+
+      makeBird("verditer-flycatcher", "Verditer Flycatcher", "Eumyias thalassinus", "Mountain Birds",
+        "Verditer_Flycatcher_(Eumyias_thalassinus).jpg",
+        "Breeds across the Himalayas from Kashmir to Arunachal Pradesh; winters in peninsular India and Southeast Asia.",
+        "Adult male is almost entirely luminous copper-sulfate blue-turquoise with a stark black patch between the eye and bill (lores) and scalloped white undertail coverts.",
+        "Length: 15–17 cm | Wingspan: 24–26 cm | Weight: 17–21 g. Females are slightly duller grey-blue.",
+        "Open Himalayan oak, pine, and rhododendron forests, hill ridges, and wooded gardens (1,200–3,000 m in summer).",
+        "Small winged insects (midges, flies, beetles, moths) snapped from exposed treetop perches.",
+        "Builds a thick, mossy cup nest tucked into mossy banks, rock crevices, or bridge ledges; lays 4 pinkish-white eggs.",
+        "Short, broad, flattened black flycatcher bill fringed with sensory rictal bristles.",
+        "Luminous blue-turquoise contour plumage with velvety black facial lores and medium-length square tail.",
+        "Uniform vivid turquoise-blue with a black eye-mask patch.",
+        "Lightweight small-passerine pneumatic skeleton suited for upright exposed perching and aerial sallying.",
+        "4 oval creamy-pinkish eggs lightly ringed with pale reddish speckles; ~19 × 15 mm.",
+        ["Blue"], "Small (15–25 cm)", "Mountains", "Short / Conical", ["#4A1A0C", "#E6B349", "#F2CF7E", "#331007", false]),
+
+      makeBird("grey-hooded-warbler", "Grey-hooded Warbler", "Phylloscopus xanthoschistos", "Mountain Birds",
+        "Grey-hooded_Warbler_(Phylloscopus_xanthoschistos).jpg",
+        "Himalayan foothills and mid-elevation montane forests from Pakistan across northern India and Nepal to Myanmar.",
+        "Active, tiny montane warbler with a distinct slate-grey head, pale grey central crown stripe, bold white eyebrow, and bright lemon-yellow throat, breast, and belly.",
+        "Length: 10–11 cm | Wingspan: 15–17 cm | Weight: 6–8 g. Compact, energetic leaf-warbler.",
+        "Montane oak-rhododendron forests, scrubby hillsides, and terraced hill orchards (1,000–2,700 m elevation).",
+        "Tiny caterpillars, aphids, spiders, beetles, and leafhoppers gleaned restlessly from foliage.",
+        "Constructs a domed ball-shaped nest of moss, grass, and animal hair hidden on a grassy slope; lays 3–5 pure glossy white eggs.",
+        "Tiny, needle-fine pointed insectivorous bill with a dark upper mandible and pale yellowish lower mandible.",
+        "Soft, dense insulating montane contour feathers—slate-grey on the head/mantle and bright yellow underneath.",
+        "Slate-grey head and back paired with bright lemon-yellow underparts.",
+        "Ultra-lightweight tiny passerine pneumatic skeleton weighing under 8 grams for acrobatic twig-tip foraging.",
+        "3–5 oval pure glossy white eggs; ~16 × 12 mm.",
+        ["Grey", "Yellow / Orange"], "Tiny (< 15 cm)", "Mountains", "Long / Pointed", ["#4A1A0C", "#D49A2A", "#6E5D53", "#6B2712", false]),
+
+      // 5. GRASSLAND BIRDS
+    //   makeBird("indian-roller", "Indian Roller", "Coracias benghalensis", "Grassland Birds",
+    //     "Indian_Roller_(Coracias_benghalensis)_Photograph_by_Shantanu_Kuveskar.jpg",
+    //     "Widespread across the Indian Subcontinent, Iraq, and the Arabian Gulf.",
+    //     "Stocky bird with a large head, rufous-brown back, lilac-streaked breast, turquoise crown, and dazzling bands of brilliant Oxford blue and sky blue that flash open when it takes flight.",
+    //     "Length: 30–34 cm | Wingspan: 65–74 cm | Weight: 165–176 g. Named for its acrobatic rolling courtship dives.",
+    //     "Open grasslands, dry scrub, agricultural fields, roadside wires, and open savanna woodland.",
+    //     "Beetles, grasshoppers, crickets, scorpions, lizards, frogs, and small snakes pounced upon from elevated perches.",
+    //     "Nests in natural tree hollows or old woodpecker holes lined with grass and feathers; lays 3–5 glossy round white eggs.",
+    //     "Heavy, straight, crow-like black bill with a slightly hooked tip built for crushing armored beetles and reptiles.",
+    //     "Two-tone structural blue wing remiges and tail rectrices paired with warm rufous-brown and lilac body plumage.",
+    //     "Electric turquoise and deep cobalt-blue wings with rufous-brown back and pinkish-lilac chest.",
+    //     "Sturdy coraciiform pneumatic skeleton with syndactyl toes (inner and middle toes fused at the base).",
+    //     "3–5 broad-oval glossy white eggs; ~35 × 28 mm.",
+    //     ["Blue", "Brown"], "Medium (25–55 cm)", "Grasslands", "Long / Pointed", ["#4A1A0C", "#E6B349", "#C85A32", "#331007", false]),
+
+    //   makeBird("lesser-florican", "Lesser Florican", "Sypheotides indicus", "Grassland Birds",
+    //     "Lesser_Florican_male.jpg",
+    //     "Endemic to the Indian Subcontinent—breeding in western and central Indian grasslands (Gujarat, Rajasthan, Madhya Pradesh, Maharashtra).",
+    //     "Smallest bustard species; breeding males are unmistakable with jet-black head and neck, white throat and wing patches, and three ribbon-like spatulate head plumes extending behind each cheek.",
+    //     "Length: 46–51 cm | Wingspan: 75–85 cm | Weight: 450–740 g. Females and non-breeding males are sandy-buff cryptically patterned.",
+    //     "Tall monsoon grasslands, cotton/millet pastures, and dry open scrub plains.",
+    //     "Grasshoppers, beetles, centipedes, lizards, frogs, tender grass shoots, and wildflower seeds.",
+    //     "Famous for vertical courtship leaps up to 2 meters above tall grass with fluttering wings and frog-like croaks; female lays 3–4 olive-brown blotched eggs directly on bare ground.",
+    //     "Moderately long, straight, pointed yellowish-horn bustard bill adapted for snapping insects and shoots.",
+    //     "Six specialized wire-shafted spatulate head plumes in breeding males and cryptic sandy-barred dorsal plumage in females.",
+    //     "Jet-black head/underparts with white wing patches (breeding male); sandy-buff mottled brown (female).",
+    //     "Cursorial (running) bustard skeleton with long sturdy legs, three forward toes (lacking a hind hallux toe), and strong thigh muscles for vertical leaps.",
+    //     "3–4 oval olive-greenish or stone-brown eggs streaked with dark brown; ~48 × 40 mm.",
+    //     ["Black", "White", "Brown"], "Medium (25–55 cm)", "Grasslands", "Long / Pointed", ["#331007", "#4A1A0C", "#FDFBF4", "#D49A2A", true]),
+
+    //   makeBird("bengal-florican", "Bengal Florican", "Houbaropsis bengalensis", "Grassland Birds",
+    //     "Houbaropsis_bengalensis_male.jpg",
+    //     "Alluvial Terai grasslands of northern India (Uttar Pradesh, Assam, Arunachal Pradesh), Nepal, and Cambodia.",
+    //     "Critically endangered grassland bustard: adult males have velvety jet-black head, neck, and underparts, a full shaggy neck ruff, and bright white wings contrasting with a golden-brown mottled back.",
+    //     "Length: 66–68 cm | Wingspan: 110–120 cm | Weight: 1.2–1.7 kg. Long yellow legs and large black-and-white contrast in courtship flight.",
+    //     "Undisturbed alluvial tall grasslands interspersed with scattered shrubs along river floodplains.",
+    //     "Grasshoppers, beetles, ants, lizards, small snakes, grass shoots, flowers, and berries.",
+    //     "Males perform spectacular hovering courtship displays 8–10 meters above grass; females nest alone in a ground scrape, laying 1–2 olive-green speckled eggs.",
+    //     "Strong, straight, pointed grey-horn bustard bill with a slightly curved culmen.",
+    //     "Elongated velvety black crown and neck-ruff plumes in males, broad white wing coverts, and barred rufous-buff back feathers.",
+    //     "Velvety jet-black head/body with stark white wings and golden-brown back (male).",
+    //     "Heavy terrestrial cursorial bustard skeleton with three-toed running feet (no hind toe) and broad wings for display flights.",
+    //     "1–2 oval olive-buff eggs blotched with purplish-brown; ~64 × 46 mm.",
+    //     ["Black", "White", "Brown"], "Large (> 55 cm)", "Grasslands", "Long / Pointed", ["#331007", "#2D1F1A", "#FDFBF4", "#D6C29F", true]),
+
+    //   makeBird("indian-bushlark", "Indian Bushlark", "Mirafra erythroptera", "Grassland Birds",
+    //     "Indian_Bushlark_(Mirafra_erythroptera).jpg",
+    //     "Endemic to dry plains and scrublands across Peninsular and Northwestern India and Pakistan.",
+    //     "Small, stout, sparrow-sized lark with heavily streaked brown upperparts, a short stubby conical bill, spotted breast, and large rufous-chestnut wing panels prominently displayed during fluttering song-flights.",
+    //     "Length: 13–14 cm | Wingspan: 24–26 cm | Weight: 18–23 g. Warm rufous-buff tones and a slight crown crest.",
+    //     "Dry stony grasslands, thorn scrub, fallow fields, and semi-arid open plains.",
+    //     "Grass and weed seeds supplemented with beetles, ants, termites, and small grasshoppers.",
+    //     "Builds a partially domed grass cup nest tucked into a shallow hoofprint or grass tuft on the ground; lays 3–4 greyish-white eggs densely speckled with brown.",
+    //     "Short, stout, conical seed-crushing lark bill with a pale pinkish-horn lower mandible.",
+    //     "Cryptically streaked earth-brown contour feathers with broad chestnut-rufous primary patches.",
+    //     "Streaked sandy-brown and rufous-chestnut with a buff-white speckled breast.",
+    //     "Compact terrestrial passerine skeleton featuring a notably long, straight hind claw ('lark spur') for walking steadily across uneven ground.",
+    //     "3–4 oval greyish-white eggs heavily speckled with umber and brown; ~20 × 15 mm.",
+    //     ["Brown"], "Tiny (< 15 cm)", "Grasslands", "Short / Conical", ["#4A1A0C", "#8C361A", "#D6C29F", "#6E5D53", true])
+    // ];
+
+    // 5 Ecological Categories
+    const CATEGORIES = [
+      { name: "Water Birds", shortLabel: "Water Birds", summary: "Waders, skimmers, and kingfishers adapted to rivers, lagoons, marshes, and estuaries with specialized probing, spearing, or filter-feeding bills.", habitatNotes: "Shallow saline lagoons, freshwater marshes, sandbar rivers, and flooded paddy fields." },
+      { name: "Migratory Birds", shortLabel: "Migratory Birds", summary: "Long-distance seasonal voyagers crossing continents and oceans along major global flyways between breeding and wintering grounds.", habitatNotes: "Open wooded steppes, reedbeds, coastal estuaries, and transcontinental stopover plains." },
+      { name: "Forest & Woodland Birds", shortLabel: "Forest & Woodland", summary: "Canopy fruit-eaters, aerial flycatchers, and stream-side thrushes thriving in multi-layered deciduous and evergreen forests.", habitatNotes: "Old-growth tropical rainforests, moist deciduous canopies, bamboo groves, and shaded hill streams." },
+      { name: "Mountain Birds", shortLabel: "Mountain Birds", summary: "Cold-hardy Himalayan pheasants, flycatchers, and warblers adapted to steep crags, oak-rhododendron ridges, and alpine meadows.", habitatNotes: "High-altitude montane forests, steep grassy cliffs, and subalpine rhododendron slopes (1,200–4,500 m)." },
+      { name: "Grassland Birds", shortLabel: "Grassland Birds", summary: "Cursorial bustards, aerial rollers, and ground-nesting larks specialized for open prairies, monsoon grasslands, and dry scrub.", habitatNotes: "Alluvial tall grasslands, dry stony scrub, savanna plains, and agricultural borders." }
+    ];
+
+    // App State
+    let selectedHabitatCategory = "Water Birds";
+    let focusedCharacteristicBirdId = null;
+    let imageZoomed = false;
+    let identifierSelection = { color: "", size: "", habitat: "", beak: "" };
+
+    // Helper functions using simple loops
+    function getBirdById(id) {
+      for (let i = 0; i < BIRDS.length; i++) if (BIRDS[i].id === id) return BIRDS[i];
+      return null;
+    }
+
+    function getBirdsByCategory(catName) {
+      const list = [];
+      for (let i = 0; i < BIRDS.length; i++) if (BIRDS[i].category === catName) list.push(BIRDS[i]);
+      return list;
+    }
+
+    // Fallback SVG illustration if an external photo fails to load
+    function applySvgFallback(img, id) {
+      if (img.dataset.fallbackDone === "true") return;
+      img.dataset.fallbackDone = "true";
+      const bird = getBirdById(id);
+      const s = bird ? bird.svg : ["#4A1A0C", "#C85A32", "#D49A2A", "#FDFBF4", false];
+      const crest = s[4] ? `<path d="M235 128 L205 98 L248 114 L224 88 L266 112 Z" fill="${s[2]}"/>` : "";
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400"><defs><radialGradient id="bg" cx="50%" cy="40%" r="65%"><stop offset="0%" stop-color="#6B2712"/><stop offset="100%" stop-color="${s[0]}"/></radialGradient></defs><rect width="600" height="400" fill="url(#bg)"/><circle cx="300" cy="182" r="118" fill="#FDFBF4" fill-opacity="0.08" stroke="#E6B349" stroke-opacity="0.4" stroke-width="2"/>${crest}<path d="M192 246 C204 174, 256 124, 306 130 C340 134, 362 158, 355 196 C348 232, 314 268, 254 276 L168 320 L214 262 Z" fill="${s[1]}"/><path d="M248 184 C280 174, 320 184, 338 212 C310 232, 268 235, 240 218 Z" fill="${s[2]}" fill-opacity="0.88"/><polygon points="348,148 408,162 346,174" fill="${s[3]}"/><circle cx="322" cy="153" r="8" fill="#FDFBF4"/><circle cx="324" cy="153" r="4.5" fill="#331007"/><path d="M160 294 Q300 266 440 298" stroke="#EADCC2" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.5"/></svg>`;
+      img.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    // Run setup after page loads
+    document.addEventListener("DOMContentLoaded", function () {
+      renderCategoryPage();
+      renderHabitatsPage();
+      renderCharacteristicsPage();
+      initIdentifierControls();
+    });
+
+    // Switch visible page and highlight active nav button
+    function switchPage(pageName) {
+      const pages = document.querySelectorAll(".page-view");
+      for (let i = 0; i < pages.length; i++) pages[i].classList.add("hidden");
+      const target = document.getElementById("page-" + pageName);
+      if (target) { target.classList.remove("hidden"); window.scrollTo({ top: 0, behavior: "smooth" }); }
+
+      const navs = document.querySelectorAll(".nav-link");
+      for (let i = 0; i < navs.length; i++) {
+        if (navs[i].dataset.page === "identifier") continue;
+        const active = navs[i].dataset.page === pageName;
+        navs[i].classList.toggle("bg-terracotta-800", active);
+        navs[i].classList.toggle("text-gold-400", active);
+        navs[i].classList.toggle("text-ivory-200", !active);
+      }
+    }
+
+    function toggleMobileNav() { document.getElementById("mobileNav").classList.toggle("hidden"); }
+
+    // Small helper for repeated info boxes
+    function infoBox(label, text, bgClass, labelClass) {
+      return `<div class="${bgClass} rounded-xl border border-ivory-300"><span class="text-xs font-extrabold uppercase tracking-wider ${labelClass} block mb-1">${label}</span><p class="text-sm text-umber/90 leading-relaxed">${text}</p></div>`;
+    }
+
+    // PAGE 2: Category Renderer
+    function renderCategoryPage() {
+      let html = "";
+      for (let i = 0; i < CATEGORIES.length; i++) {
+        const cat = CATEGORIES[i], birds = getBirdsByCategory(cat.name);
+        let cards = "";
+        for (let j = 0; j < birds.length; j++) {
+          const b = birds[j];
+          cards += `<div onclick="openBirdEnlargedModal('${b.id}')" class="cursor-pointer group bg-ivory-100 rounded-2xl overflow-hidden border border-ivory-300 hover:border-terracotta-500 hover:shadow-md transition-all"><div class="relative h-44 bg-terracotta-900 overflow-hidden"><img src="${b.photo}" loading="lazy" onerror="applySvgFallback(this, '${b.id}')" alt="${b.name}" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" /><div class="absolute inset-0 bg-gradient-to-t from-terracotta-950/80 via-transparent to-transparent"></div><div class="absolute bottom-2.5 left-3 right-3"><h3 class="font-serif text-base font-bold text-ivory-50 leading-tight">${b.name}</h3><p class="text-[11px] italic text-ivory-200">${b.scientificName}</p></div></div><div class="p-3.5 flex items-center justify-between text-xs"><span class="text-taupe truncate pr-2">${b.regions.split("(")[0].trim()}</span><span class="font-bold text-terracotta-600 shrink-0">Inspect &rarr;</span></div></div>`;
+        }
+        html += `<div class="bg-ivory-50 rounded-3xl border border-ivory-300 shadow-sm overflow-hidden"><div class="bg-terracotta-900 text-ivory-50 p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4"><div><span class="text-xs font-bold uppercase tracking-widest text-gold-400">Category 0${i + 1}</span><h2 class="font-serif text-2xl sm:text-3xl font-bold mt-0.5">${cat.name}</h2><p class="text-sm text-ivory-200 mt-1 max-w-2xl">${cat.summary}</p></div><button onclick="openHabitatCategory('${cat.name}')" class="self-start md:self-center px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-terracotta-950 text-xs font-bold uppercase tracking-wider transition-colors shrink-0">Open in Habitats &rarr;</button></div><div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">${cards}</div></div>`;
+      }
+      document.getElementById("categoryShowcaseContainer").innerHTML = html;
+    }
+
+    // PAGE 3: Habitats Renderer & Enlarged Bird Modal
+    function openHabitatCategory(catName) { selectedHabitatCategory = catName; switchPage("habitats"); renderHabitatsPage(); }
+
+    function renderHabitatsPage() {
+      let selHtml = "", activeCat = CATEGORIES[0];
+      for (let i = 0; i < CATEGORIES.length; i++) {
+        const c = CATEGORIES[i], active = c.name === selectedHabitatCategory;
+        if (active) activeCat = c;
+        selHtml += `<button onclick="selectedHabitatCategory='${c.name}'; renderHabitatsPage();" class="text-left p-4 rounded-2xl border transition-all ${active ? "bg-terracotta-900 text-ivory-50 border-terracotta-900 shadow-lg" : "bg-ivory-50 text-terracotta-900 border-ivory-300 hover:border-terracotta-500"}"><div class="text-[10px] font-bold uppercase tracking-widest ${active ? "text-gold-400" : "text-terracotta-600"}">4 Species</div><div class="font-serif text-base font-bold mt-0.5 leading-snug">${c.shortLabel}</div></button>`;
+      }
+      document.getElementById("habitatCategorySelector").innerHTML = selHtml;
+
+      document.getElementById("activeHabitatHeader").innerHTML = `<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4"><div><span class="text-xs font-bold uppercase tracking-widest text-gold-400">Selected Habitat Category</span><h2 class="font-serif text-2xl sm:text-3xl font-bold mt-1">${activeCat.name}</h2><p class="text-ivory-200 text-sm mt-1.5 max-w-2xl">${activeCat.summary}</p></div><div class="bg-terracotta-800 border border-terracotta-700 rounded-2xl p-4 lg:max-w-sm"><div class="text-xs font-bold uppercase tracking-wider text-gold-400 mb-1">Primary Biome Zones</div><p class="text-xs text-ivory-200 leading-relaxed">${activeCat.habitatNotes}</p></div></div>`;
+
+      const birds = getBirdsByCategory(selectedHabitatCategory);
+      let gridHtml = "";
+      for (let i = 0; i < birds.length; i++) {
+        const b = birds[i];
+        gridHtml += `<article onclick="openBirdEnlargedModal('${b.id}')" class="cursor-pointer group bg-ivory-50 rounded-3xl overflow-hidden border border-ivory-300 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col"><div class="relative h-60 bg-terracotta-900 overflow-hidden"><img src="${b.photo}" loading="lazy" onerror="applySvgFallback(this, '${b.id}')" alt="${b.name}" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" /><div class="absolute inset-0 bg-gradient-to-t from-terracotta-950/85 via-terracotta-900/15 to-transparent"></div><span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-terracotta-900/85 backdrop-blur text-gold-400 text-[11px] font-bold">Click to Enlarge</span><div class="absolute bottom-3.5 left-4 right-4"><h3 class="font-serif text-xl font-bold text-ivory-50 leading-tight">${b.name}</h3><p class="text-xs italic text-ivory-200 mt-0.5">${b.scientificName}</p></div></div><div class="p-4 flex-1 flex flex-col justify-between"><div><div class="text-[11px] font-bold uppercase tracking-wider text-terracotta-600 mb-1">Mainly Found In</div><p class="text-xs text-umber/85 line-clamp-2 leading-relaxed">${b.regions}</p></div><div class="mt-4 pt-3 border-t border-ivory-300"><span class="text-xs font-bold text-terracotta-900 group-hover:text-terracotta-600 transition-colors">Enlarge &amp; Read Field Guide &rarr;</span></div></div></article>`;
+      }
+      document.getElementById("habitatBirdsGrid").innerHTML = gridHtml;
+    }
+
+    function openBirdEnlargedModal(birdId) {
+      const b = getBirdById(birdId);
+      if (!b) return;
+      imageZoomed = false;
+      document.getElementById("birdDetailModalBody").innerHTML =
+        `<div id="modalPhotoWrapper" class="relative h-80 sm:h-[28rem] bg-terracotta-950 overflow-hidden transition-all duration-300"><img id="enlargedBirdImg" src="${b.photo}" onerror="applySvgFallback(this, '${b.id}')" alt="${b.name}" onclick="togglePhotoZoom()" class="w-full h-full object-contain sm:object-cover object-center cursor-zoom-in transition-transform duration-300" /><div class="absolute inset-0 pointer-events-none bg-gradient-to-t from-terracotta-950 via-transparent to-terracotta-950/30"></div><div class="absolute top-4 right-4 flex items-center gap-2"><button onclick="togglePhotoZoom()" class="px-3.5 py-2 rounded-xl bg-terracotta-900/90 hover:bg-gold-500 text-ivory-50 hover:text-terracotta-950 text-xs font-bold backdrop-blur border border-terracotta-700 transition-colors">Toggle Full Image Fit</button><button onclick="closeBirdModal()" class="w-10 h-10 rounded-full bg-terracotta-900/90 hover:bg-terracotta-600 text-ivory-50 flex items-center justify-center shadow-lg transition-colors" aria-label="Close"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></div><div class="absolute bottom-5 left-5 right-5 sm:left-8 sm:right-8"><span class="inline-block px-3 py-1 rounded-lg bg-terracotta-600 text-ivory-50 text-xs font-bold uppercase tracking-wider mb-2">${b.category}</span><h2 class="font-serif text-3xl sm:text-4xl font-bold text-ivory-50 leading-tight">${b.name}</h2><p class="font-serif italic text-base sm:text-lg text-gold-400">${b.scientificName}</p></div></div>` +
+        `<div class="p-6 sm:p-8 space-y-5">${infoBox("Mainly Found In Which Regions", b.regions, "bg-ivory-200 p-4 sm:p-5", "text-terracotta-900")}<div class="bg-terracotta-900 text-ivory-50 rounded-2xl p-5 border-l-4 border-gold-500"><div class="text-xs font-extrabold uppercase tracking-widest text-gold-400 mb-1.5">KEY FIELD IDENTIFICATION TIPS</div><p class="text-sm sm:text-base text-ivory-100 leading-relaxed">${b.identificationTips}</p></div><div class="grid grid-cols-1 md:grid-cols-2 gap-4">${infoBox("SIZE &amp; PLUMAGE COLOUR", b.sizeAndPlumage, "bg-ivory-50 p-5", "text-terracotta-600")}${infoBox("HABITAT PREFERENCE", b.habitatPreference, "bg-ivory-50 p-5", "text-terracotta-600")}${infoBox("FOOD &amp; DIET", b.foodAndDiet, "bg-ivory-50 p-5", "text-gold-600")}${infoBox("BREEDING &amp; NESTING INFORMATION", b.breedingAndNesting, "bg-ivory-50 p-5", "text-gold-600")}</div><div class="pt-3 border-t border-ivory-300 flex flex-wrap items-center justify-between gap-3"><button onclick="closeBirdModal(); jumpToBirdCharacteristics('${b.id}')" class="px-5 py-2.5 rounded-xl bg-terracotta-600 hover:bg-terracotta-500 text-ivory-50 text-xs sm:text-sm font-bold transition-colors">View Anatomical Characteristics &rarr;</button><button onclick="closeBirdModal()" class="px-5 py-2.5 rounded-xl bg-terracotta-900 hover:bg-terracotta-800 text-ivory-50 text-xs sm:text-sm font-semibold transition-colors">Close Window</button></div></div>`;
+      document.getElementById("birdDetailModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function togglePhotoZoom() {
+      const w = document.getElementById("modalPhotoWrapper"), img = document.getElementById("enlargedBirdImg");
+      if (!w || !img) return;
+      imageZoomed = !imageZoomed;
+      w.classList.toggle("h-80", !imageZoomed); w.classList.toggle("sm:h-[28rem]", !imageZoomed);
+      w.classList.toggle("h-[34rem]", imageZoomed); w.classList.toggle("sm:h-[42rem]", imageZoomed);
+      img.classList.toggle("sm:object-cover", !imageZoomed); img.classList.toggle("object-contain", imageZoomed);
+    }
+
+    function closeBirdModal() { document.getElementById("birdDetailModal").classList.add("hidden"); document.body.style.overflow = ""; }
+    function closeBirdModalBackdrop(e) { if (e.target.id === "birdDetailModal") closeBirdModal(); }
+
+    // PAGE 4: Characteristics Renderer
+    function jumpToBirdCharacteristics(id) {
+      focusedCharacteristicBirdId = id;
+      document.getElementById("charCategoryFilter").value = "All";
+      document.getElementById("clearCharFocusBtn").classList.remove("hidden");
+      switchPage("characteristics");
+      renderCharacteristicsPage();
+    }
+
+    function clearCharacteristicFocus() { focusedCharacteristicBirdId = null; document.getElementById("clearCharFocusBtn").classList.add("hidden"); renderCharacteristicsPage(); }
+    function filterCharacteristics() { clearCharacteristicFocus(); }
+
+    function renderCharacteristicsPage() {
+      const catVal = document.getElementById("charCategoryFilter").value;
+      const list = focusedCharacteristicBirdId ? [getBirdById(focusedCharacteristicBirdId)] : (catVal !== "All" ? getBirdsByCategory(catVal) : BIRDS);
+      let html = "";
+      for (let i = 0; i < list.length; i++) {
+        const b = list[i];
+        if (!b) continue;
+        const c = b.characteristics;
+        const ring = focusedCharacteristicBirdId === b.id ? "border-terracotta-600 ring-2 ring-terracotta-500/30" : "border-ivory-300";
+        html += `<article class="bg-ivory-50 rounded-3xl border ${ring} shadow-sm overflow-hidden flex flex-col"><div class="flex items-center gap-4 p-5 bg-terracotta-900 text-ivory-50"><img src="${b.photo}" loading="lazy" onerror="applySvgFallback(this, '${b.id}')" alt="${b.name}" onclick="openBirdEnlargedModal('${b.id}')" class="w-20 h-20 rounded-2xl object-cover shrink-0 border-2 border-gold-400/60 cursor-pointer hover:scale-105 transition-transform" /><div class="min-w-0 flex-1"><span class="text-[11px] font-bold uppercase tracking-wider text-gold-400">${b.category}</span><h3 class="font-serif text-xl font-bold text-ivory-50 truncate">${b.name}</h3><p class="text-xs italic text-ivory-200 truncate">${b.scientificName}</p></div><button onclick="openBirdEnlargedModal('${b.id}')" class="px-3 py-1.5 rounded-xl bg-terracotta-800 hover:bg-gold-500 text-xs font-semibold text-ivory-100 hover:text-terracotta-950 transition-colors shrink-0">Habitat &rarr;</button></div><div class="p-5 sm:p-6 space-y-3.5 flex-1">${infoBox("1. Beak of that Bird", c.beak, "bg-ivory-100 p-3.5", "text-terracotta-600")}${infoBox("2. Feather Types &amp; Tail Structure", c.featherTypes, "bg-ivory-100 p-3.5", "text-terracotta-600")}${infoBox("3. Mainly Found in Which Colour", c.mainColor, "bg-ivory-100 p-3.5", "text-gold-600")}${infoBox("4. Skeleton Type", c.skeletonType, "bg-ivory-100 p-3.5", "text-terracotta-800")}${infoBox("5. Egg Type &amp; Size", c.eggTypeAndSize, "bg-ivory-100 p-3.5", "text-terracotta-800")}</div></article>`;
+      }
+      document.getElementById("characteristicsGrid").innerHTML = html;
+    }
+
+    // PAGE 5: Bird Identifier Tool
+    function initIdentifierControls() {
+      const colors = [["Black", "#2D1F1A"], ["Brown", "#8C361A"], ["Blue", "#2563EB"], ["White", "#FDFBF4"], ["Pink / Red", "#C85A32"], ["Yellow / Orange", "#D49A2A"], ["Grey", "#6E5D53"]];
+      let cHtml = "";
+      for (let i = 0; i < colors.length; i++) {
+        cHtml += `<button type="button" onclick="toggleIdentifierTrait('color', '${colors[i][0]}')" data-group="color" data-val="${colors[i][0]}" class="diag-btn flex items-center gap-2 px-3 py-2 rounded-xl border border-ivory-300 bg-ivory-100 text-xs font-semibold text-terracotta-900 hover:border-terracotta-500 transition-all"><span class="w-3.5 h-3.5 rounded-full border border-terracotta-900/30 shrink-0" style="background:${colors[i][1]}"></span><span>${colors[i][0]}</span></button>`;
+      }
+      document.getElementById("idColorOptions").innerHTML = cHtml;
+      document.getElementById("idSizeOptions").innerHTML = buildOptionButtons("size", ["Tiny (< 15 cm)", "Small (15–25 cm)", "Medium (25–55 cm)", "Large (> 55 cm)"]);
+      document.getElementById("idHabitatOptions").innerHTML = buildOptionButtons("habitat", ["Wetlands", "Forest", "Grasslands", "Mountains"]);
+      document.getElementById("idBeakOptions").innerHTML = buildOptionButtons("beak", ["Short / Conical", "Long / Pointed", "Hooked", "Flat / Broad"]);
+    }
+
+    function buildOptionButtons(group, items) {
+      let html = "";
+      for (let i = 0; i < items.length; i++) {
+        html += `<button type="button" onclick="toggleIdentifierTrait('${group}', '${items[i]}')" data-group="${group}" data-val="${items[i]}" class="diag-btn px-3 py-2 rounded-xl border border-ivory-300 bg-ivory-100 text-xs font-semibold text-terracotta-900 hover:border-terracotta-500 transition-all text-left">${items[i]}</button>`;
+      }
+      return html;
+    }
+
+    function toggleIdentifierTrait(group, val) {
+      identifierSelection[group] = (identifierSelection[group] === val) ? "" : val;
+      const btns = document.querySelectorAll(`.diag-btn[data-group="${group}"]`);
+      for (let i = 0; i < btns.length; i++) {
+        const active = btns[i].dataset.val === identifierSelection[group];
+        btns[i].classList.toggle("bg-terracotta-900", active); btns[i].classList.toggle("text-gold-400", active); btns[i].classList.toggle("border-terracotta-900", active);
+        btns[i].classList.toggle("bg-ivory-100", !active); btns[i].classList.toggle("text-terracotta-900", !active); btns[i].classList.toggle("border-ivory-300", !active);
+      }
+
+      const parts = [];
+      if (identifierSelection.color) parts.push("COLOR: " + identifierSelection.color);
+      if (identifierSelection.size) parts.push("SIZE: " + identifierSelection.size);
+      if (identifierSelection.habitat) parts.push("HABITAT: " + identifierSelection.habitat);
+      if (identifierSelection.beak) parts.push("BEAK: " + identifierSelection.beak);
+
+      const preview = document.getElementById("idSelectionPreview");
+      preview.className = "text-xs text-taupe font-medium";
+      preview.textContent = parts.length ? "Selected: " + parts.join(" • ") : "No traits selected yet — select one or more traits above and click Find Bird.";
+    }
+
+    function clearIdentifierFilters() {
+      identifierSelection = { color: "", size: "", habitat: "", beak: "" };
+      const btns = document.querySelectorAll(".diag-btn");
+      for (let i = 0; i < btns.length; i++) {
+        btns[i].classList.remove("bg-terracotta-900", "text-gold-400", "border-terracotta-900");
+        btns[i].classList.add("bg-ivory-100", "text-terracotta-900", "border-ivory-300");
+      }
+      const preview = document.getElementById("idSelectionPreview");
+      preview.className = "text-xs text-taupe font-medium";
+      preview.textContent = "Filters cleared — select one or more traits above and click Find Bird.";
+      document.getElementById("identifierResultsSection").classList.add("hidden");
+      document.getElementById("identifierResultsGrid").innerHTML = "";
+    }
+
+    function executeFindBird() {
+      const s = identifierSelection, sec = document.getElementById("identifierResultsSection"), preview = document.getElementById("idSelectionPreview");
+      if (!s.color && !s.size && !s.habitat && !s.beak) {
+        sec.classList.add("hidden");
+        preview.className = "text-xs text-terracotta-600 font-semibold";
+        preview.textContent = "Please select at least one trait above before clicking Find Bird.";
+        return;
+      }
+
+      const matches = [];
+      for (let i = 0; i < BIRDS.length; i++) {
+        const t = BIRDS[i].filterTraits;
+        if ((!s.color || t.colors.indexOf(s.color) !== -1) && (!s.size || t.size === s.size) && (!s.habitat || t.habitat === s.habitat) && (!s.beak || t.beak === s.beak)) {
+          matches.push(BIRDS[i]);
+        }
+      }
+      sec.classList.remove("hidden");
+      renderIdentifierResults(matches);
+      sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderIdentifierResults(list) {
+      document.getElementById("identifierResultsHeading").textContent = "Matching Bird Species (" + list.length + ")";
+      const grid = document.getElementById("identifierResultsGrid");
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-ivory-50 rounded-3xl p-10 text-center border border-ivory-300"><h3 class="font-serif text-xl font-bold text-terracotta-900 mb-2">No Exact Species Matched All Selected Traits</h3><p class="text-sm text-taupe max-w-md mx-auto mb-5">Try deselecting one trait and clicking <strong>Find Bird</strong> again.</p><button onclick="clearIdentifierFilters()" class="px-5 py-2.5 rounded-xl bg-terracotta-600 text-ivory-50 text-xs font-bold uppercase tracking-wider">Clear Filter</button></div>`;
+        return;
+      }
+
+      let html = "";
+      for (let i = 0; i < list.length; i++) {
+        const b = list[i], t = b.filterTraits;
+        html += `<article class="bg-ivory-50 rounded-3xl overflow-hidden border border-ivory-300 shadow-sm hover:shadow-xl transition-all flex flex-col"><div onclick="openBirdEnlargedModal('${b.id}')" class="cursor-pointer relative h-56 bg-terracotta-900 overflow-hidden group"><img src="${b.photo}" loading="lazy" onerror="applySvgFallback(this, '${b.id}')" alt="${b.name}" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" /><div class="absolute inset-0 bg-gradient-to-t from-terracotta-950/85 via-transparent to-transparent"></div><span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-terracotta-900/85 text-gold-400 text-[11px] font-bold">${b.category}</span><div class="absolute bottom-3 left-4 right-4"><h3 class="font-serif text-xl font-bold text-ivory-50 leading-tight">${b.name}</h3><p class="text-xs italic text-ivory-200">${b.scientificName}</p></div></div><div class="p-4 flex-1 flex flex-col justify-between gap-4"><div class="flex flex-wrap gap-1.5"><span class="px-2.5 py-1 rounded-lg bg-ivory-200 text-terracotta-900 text-[11px] font-semibold">${t.size}</span><span class="px-2.5 py-1 rounded-lg bg-ivory-200 text-terracotta-900 text-[11px] font-semibold">${t.habitat}</span><span class="px-2.5 py-1 rounded-lg bg-ivory-200 text-terracotta-900 text-[11px] font-semibold">${t.beak}</span></div><div class="grid grid-cols-2 gap-2 pt-3 border-t border-ivory-300"><button onclick="openBirdEnlargedModal('${b.id}')" class="px-3 py-2.5 rounded-xl bg-terracotta-900 hover:bg-terracotta-800 text-ivory-50 text-xs font-bold transition-colors text-center">Habitats Profile</button><button onclick="jumpToBirdCharacteristics('${b.id}')" class="px-3 py-2.5 rounded-xl bg-terracotta-600 hover:bg-terracotta-500 text-ivory-50 text-xs font-bold transition-colors text-center">Characteristics</button></div></div></article>`;
+      }
+      grid.innerHTML = html;
+    }
+  </script>
+</body>
+</html>

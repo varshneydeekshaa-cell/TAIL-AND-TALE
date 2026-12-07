@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CollabSphere: Student Project Partner Finder</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+
+:root {
+  --ink: #4A4A4A;      /* charcoal: text, top bar */
+  --grey: #CBCBCB;     /* light grey: borders, progress bars */
+  --cream: #FFFFE3;    /* page background */
+  --slate: #6D8196;    /* blue-grey accent */
+
+  --bg: var(--cream);
+  --surface: color-mix(in srgb, var(--cream) 45%, #fff);
+  --surface-2: color-mix(in srgb, var(--grey) 30%, var(--cream));
+  --border: var(--grey);
+  --text: var(--ink);
+  --muted: color-mix(in srgb, var(--ink) 80%, var(--cream));
+  --accent: var(--slate);
+  --accent-dark: color-mix(in srgb, var(--slate) 55%, var(--ink));  /* readable text and buttons */
+  --radius: 16px;
+  color-scheme: light; box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); line-height: 1.5; min-height: 100vh;
+  background: radial-gradient(900px 500px at 8% -10%, rgba(109,129,150,.28), transparent),
+              radial-gradient(700px 420px at 100% 0%, rgba(203,203,203,.6), transparent), var(--bg);
+  background-attachment: fixed;
+}
+h1 { font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; }
+h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 14px; }
+p, li { color: var(--muted); font-size: .95rem; }
+ul { list-style: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 28px; background: var(--ink); color: var(--cream); box-shadow: 0 4px 18px rgba(74,74,74,.28); }
+/* Logo: three connected people inside a sphere. The orbit spins when you hover the brand */
+.brand { display: flex; align-items: center; gap: 12px; color: var(--cream); text-decoration: none; white-space: nowrap; }
+.logo { width: 56px; height: 56px; flex: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
+.orbit { transform-origin: 20px 20px; transition: transform .7s cubic-bezier(.5,1.6,.5,1); }
+.brand:hover .orbit { transform: rotate(120deg); }
+.brand-text { line-height: 1.15; }
+.brand-text b { display: block; font-size: 1.65rem; font-weight: 800; letter-spacing: -.02em; }
+.brand-text b span { font-weight: 400; color: var(--grey); }
+.brand-text small { font-size: .72rem; color: var(--grey); }
+
+.nav { position: relative; display: flex; flex: 0 1 auto; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,227,.1); overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav button { flex-shrink: 0; }
+.pill { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 999px; background: var(--cream); transition: left .35s cubic-bezier(.4,1.3,.5,1), width .35s; }
+.nav button { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 9px 16px; border: 0; border-radius: 999px; background: none; cursor: pointer; font: inherit; font-size: .88rem; font-weight: 600; color: var(--grey); white-space: nowrap; transition: color .25s; }
+.nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s; }
+.nav button:hover { color: var(--cream); }
+.nav button:hover svg { transform: translateY(-2px) scale(1.15); }
+.nav button.on, .nav button.on:hover { color: var(--ink); }
+.nav button.on svg { transform: none; }
+.badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; font-size: .72rem; font-weight: 700; background: var(--accent-dark); color: var(--cream); }
+
+.screen { display: none; max-width: 1100px; margin: 0 auto; padding: 36px 24px 60px; }
+.screen.on { display: block; }
+.page-head { margin-bottom: 26px; }
+.page-head p { margin-top: 4px; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: 0 10px 30px rgba(74,74,74,.12); }
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.field > label, .label { font-size: .85rem; font-weight: 600; color: var(--text); }
+input[type="text"], input[type="email"], input[type="password"], select, textarea {
+  width: 100%; padding: 11px 14px; font: inherit; font-size: .95rem; color: var(--text);
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(109,129,150,.3); }
+textarea { min-height: 90px; resize: vertical; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.btn { display: inline-block; padding: 11px 20px; border: 0; border-radius: 10px; cursor: pointer; font: inherit; font-weight: 700; font-size: .92rem; color: var(--cream); background: var(--accent-dark); transition: transform .15s, box-shadow .15s; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(109,129,150,.4); }
+.btn:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-block { width: 100%; }
+.btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-ghost:hover { box-shadow: none; border-color: var(--accent-dark); }
+.btn-success { background: var(--ink); color: var(--cream); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px; font-size: .8rem; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+.chip-cyan { color: var(--accent-dark); border-color: rgba(109,129,150,.4); background: rgba(109,129,150,.08); }
+.chip-green { color: var(--ink); border-color: rgba(74,74,74,.4); background: rgba(74,74,74,.08); }
+
+.pick input { position: absolute; opacity: 0; }
+.pick span { display: inline-block; padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: .85rem; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }
+.pick input:checked + span { background: rgba(109,129,150,.3); border-color: var(--accent-dark); color: var(--ink); }
+.pick input:focus-visible + span { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+.avatar { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .9rem; color: var(--cream); background: linear-gradient(135deg, var(--accent), var(--ink)); }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 30px); opacity: 0; pointer-events: none; max-width: 90vw; padding: 12px 20px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--accent-dark); font-size: .9rem; font-weight: 600; transition: .25s; z-index: 10; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+
+.account-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 22px; align-items: start; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-2); border-radius: 12px; padding: 4px; margin-bottom: 20px; }
+.tabs button { padding: 9px; border: 0; border-radius: 9px; cursor: pointer; font: inherit; font-weight: 600; font-size: .9rem; background: none; color: var(--muted); }
+.tabs button.on { background: var(--accent-dark); color: var(--cream); }
+.welcome { text-align: center; }
+.welcome .avatar { margin: 0 auto 12px; width: 60px; height: 60px; font-size: 1.1rem; }
+.welcome .btn { margin-top: 16px; }
+.skill-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 8px; background: var(--surface-2); border-radius: 10px; font-weight: 600; font-size: .92rem; }
+.skill-row .name { flex: 1; }
+.level { font-size: .75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.lv-Advanced { background: rgba(74,74,74,.15); color: var(--ink); }
+.lv-Intermediate { background: rgba(109,129,150,.15); color: var(--accent-dark); }
+.lv-Beginner { background: rgba(147,160,189,.18); color: var(--muted); }
+.x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 1.1rem; }
+.x:hover { color: var(--ink); }
+.add-skill { display: grid; grid-template-columns: 1fr 140px auto; gap: 8px; margin: 14px 0 22px; }
+
+
+.proj-grid { display: grid; grid-template-columns: 1fr 340px; gap: 22px; align-items: start; }
+.col { display: grid; gap: 22px; min-width: 0; }
+.match-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.match-card { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+.match-top { display: flex; align-items: center; gap: 12px; }
+.match-top > div:nth-child(2) { flex: 1; min-width: 0; }
+.match-top strong { display: block; }
+.match-top span { font-size: .8rem; color: var(--muted); }
+
+.score { --p: 90; position: relative; width: 58px; height: 58px; flex: none; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--ink) calc(var(--p) * 1%), var(--surface-2) 0); }
+.score::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--surface); }
+.score b { position: relative; font-size: .8rem; }
+.match-card .btn { margin-top: auto; }
+.team { position: sticky; top: 16px; }
+.detail-list li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.detail-list b { color: var(--text); font-weight: 600; text-align: right; }
+.member { display: flex; align-items: center; gap: 10px; padding: 10px; margin-top: 10px; background: var(--surface-2); border-radius: 12px; }
+.member .avatar { width: 38px; height: 38px; font-size: .8rem; }
+.member > div:nth-child(2) { flex: 1; min-width: 0; }
+.member strong { display: block; font-size: .9rem; }
+.member span { font-size: .78rem; color: var(--muted); }
+.team .btn-success { width: 100%; margin-top: 18px; padding: 15px; font-size: 1rem; }
+
+
+.chat-layout { display: grid; grid-template-columns: 300px 1fr; height: min(620px, calc(100dvh - 190px)); min-height: 420px; padding: 0; overflow: hidden; }
+.chat-list { border-right: 1px solid var(--border); overflow-y: auto; min-height: 0; }
+.chat-list h2 { padding: 18px 18px 6px; margin: 0; }
+.room { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 18px; border: 0; border-left: 3px solid transparent; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.room:hover, .room.on { background: var(--surface-2); }
+.room.on { border-left-color: var(--accent-dark); }
+.room .avatar { width: 40px; height: 40px; font-size: .8rem; }
+.room strong { display: block; font-size: .9rem; }
+.room span { font-size: .78rem; color: var(--muted); }
+.chat-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.chat-head { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+.chat-head small { color: var(--ink); }
+.back { display: none; }
+.messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.bubble { max-width: 75%; padding: 10px 14px; border-radius: 16px; font-size: .92rem; overflow-wrap: anywhere; }
+.bubble b { display: block; font-size: .75rem; margin-bottom: 2px; color: var(--accent-dark); }
+.in { align-self: flex-start; background: var(--surface-2); border-bottom-left-radius: 4px; }
+.out { align-self: flex-end; background: var(--accent-dark); color: var(--cream); border-bottom-right-radius: 4px; }
+.composer { display: flex; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--border); }
+
+@media (max-width: 900px) {
+  .account-grid, .proj-grid { grid-template-columns: 1fr; }
+  .team { position: static; }
+}
+@media (max-width: 860px) {
+  
+  .chat-layout { grid-template-columns: 1fr; }
+  .chat-main { display: none; }
+  .chat-layout.open .chat-list { display: none; }
+  .chat-layout.open .chat-main { display: flex; }
+  .back { display: inline-block; padding: 6px 12px; }
+  .bubble { max-width: 88%; }
+  .chat-layout { min-height: 380px; height: min(620px, calc(100dvh - 230px)); }
+}
+@media (max-width: 760px) {
+  .topbar { flex-direction: column; align-items: stretch; padding: 14px 16px; }
+  .brand { align-self: flex-start; }
+  .nav { width: 100%; justify-content: flex-start; }
+}
+
+@media (max-width: 600px) {
+  .nav button { flex: 1 0 auto; justify-content: center; padding: 10px 12px; gap: 5px; font-size: .82rem; }
+  .brand-text small { display: none; }
+  .screen { padding: 24px 16px 48px; }
+  .row, .add-skill { grid-template-columns: 1fr; }
+  h1 { font-size: 1.6rem; }
+  .brand-text b { font-size: 1.5rem; }
+  .logo { width: 50px; height: 50px; }
+  .composer, .chat-head, .messages { padding-left: 14px; padding-right: 14px; }
+}
+
+.open-head { margin: 44px 0 16px; }
+.open-head h2 { margin-bottom: 2px; }
+.open-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 16px; }
+.open-card { display: flex; flex-direction: column; gap: 10px; padding: 20px; border-left: 5px solid var(--accent); }
+.open-card h3 { font-size: 1.02rem; line-height: 1.3; }
+.open-card small { color: var(--muted); }
+.open-card .btn { margin-top: auto; }
+.bar { height: 7px; border-radius: 99px; background: var(--grey); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent-dark); transition: width .4s; }
+.open-meta { display: flex; justify-content: space-between; font-size: .82rem; color: var(--muted); }
+.chip.have { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--cream); }   /* a skill you already have */
+.empty { grid-column: 1 / -1; text-align: center; }
+@media (max-width: 480px) { .nav button svg { display: none; } }
+</style>
+</head>
+
+<body>
+<header class="topbar">
+  <a class="brand" href="#account" aria-label="CollabSphere home">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="#FFFFE3"/>
+      <g class="orbit">
+        <circle cx="20" cy="20" r="14" fill="none" stroke="#CBCBCB" stroke-width="1.5"/>
+        <path d="M20 9 L11 27 L29 27 Z" fill="none" stroke="#4A4A4A" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="20" cy="9" r="3.4" fill="#4A4A4A"/><circle cx="11" cy="27" r="3.4" fill="#6D8196"/><circle cx="29" cy="27" r="3.4" fill="#6D8196"/>
+      </g>
+      <circle cx="20" cy="21.5" r="2" fill="#6D8196"/>
+    </svg>
+    <span class="brand-text"><b>Collab<span>Sphere</span></b><small>Find your project partner</small></span>
+  </a>
+  <nav class="nav" id="nav" aria-label="Main navigation">
+    <span class="pill" id="pill"></span>
+    <button data-page="account" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Account</button>
+    <button data-page="projects"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projects<span class="badge" id="openBadge" title="Open projects that match your skills" hidden></span></button>
+    <button data-page="communities"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Communities</button>
+  </nav>
+</header>
+
+<main>
+
+<section class="screen on" id="account">
+  <div class="page-head"><h1>Your account</h1><p>Sign in, then tell us what you know. Better details give better matches.</p></div>
+  <div class="account-grid">
+
+    <div class="card">
+      <div id="authBox">
+        <div class="tabs"><button class="on" data-tab="in">Sign in</button><button data-tab="reg">Register</button></div>
+        <form id="formIn" novalidate>
+          <div class="field"><label for="siE">College email</label><input type="email" id="siE" placeholder="you@college.edu" required autocomplete="email"></div>
+          <div class="field"><label for="siP">Password</label><input type="password" id="siP" placeholder="At least 6 characters" required minlength="6" autocomplete="current-password"></div>
+          <button class="btn btn-block" type="submit">Sign in</button>
+        </form>
+        <form id="formReg" novalidate hidden>
+          <div class="field"><label for="rgN">Full name</label><input type="text" id="rgN" placeholder="e.g. Ananya Singh" required autocomplete="name"></div>
+          <div class="field"><label for="rgE">College email</label><input type="email" id="rgE" placeholder="you@college.edu" required autocomplete="email"></div>
+          <div class="field"><label for="rgP">Password</label><input type="password" id="rgP" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password"></div>
+          <button class="btn btn-block" type="submit">Create account</button>
+        </form>
+      </div>
+      <div class="welcome" id="welcome" hidden>
+        <div class="avatar" id="wAv"></div>
+        <h2 id="wName"></h2>
+        <p>You’re signed in. Complete your profile, then post a project.</p>
+        <button class="btn btn-ghost" id="signOut" type="button">Sign out</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Student profile</h2>
+      <div class="row">
+        <div class="field"><label for="pfN">Full name</label><input type="text" id="pfN" placeholder="Ananya Singh" autocomplete="name"></div>
+        <div class="field"><label for="pfB">Branch</label><select id="pfB"><option>Select</option><option>Computer Science</option><option>Information Technology</option><option>Electronics</option><option>Mechanical</option><option>Civil</option><option>IOT</option></select></div>
+      </div>
+      <div class="field"><label for="pfBio">Short bio</label><textarea id="pfBio" placeholder="What are you building or learning right now?"></textarea></div>
+      <div class="field"><span class="label">Domains you enjoy</span><div class="chips" id="domainPicks"></div></div>
+      <h2>Technical skills</h2>
+      <ul id="skillList"></ul>
+      <form class="add-skill" id="skillForm">
+        <input type="text" id="skN" placeholder="Add a skill, e.g. Java" aria-label="Skill name" autocomplete="off">
+        <select id="skL" aria-label="Proficiency"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+        <button class="btn btn-ghost" type="submit">Add</button>
+      </form>
+      <button class="btn" id="saveProfile" type="button">Save profile</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="projects">
+  <div class="page-head"><h1>Projects and teams</h1><p>Post your idea, review matches, invite teammates, then confirm your team.</p></div>
+  <div class="proj-grid">
+    <div class="col">
+      <!-- Step 1: project requirement form -->
+      <form class="card" id="projForm" novalidate>
+        <h2>Project requirement</h2>
+        <div class="field"><label for="pjT">Project topic</label><input type="text" id="pjT" placeholder="e.g. Smart attendance system using face recognition"></div>
+        <div class="row">
+          <div class="field"><label for="pjD">Domain / category</label><select id="pjD"><option>Select</option><option>AI/ML</option><option>Web Development</option><option>Cybersecurity & Ethical Hacking</option><option>Data Science & Analytics</option>
+          <option>Cloud Computing & DevOps</option><option>HealthTech & Healthcare</option><option>Internet of Things (IoT)</option><option>Blockchain & Web3</option><option>Other</option></select></div>
+          <div class="field"><label for="pjS">Team size</label><select id="pjS"><option>Select</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        </div>
+        <div class="field"><span class="label">Required skills and expertise</span><div class="chips" id="reqPicks"></div></div>
+        <button class="btn" type="submit">Find teammates</button>
+      </form>
+      <!-- Step 2: matching results (built by JavaScript) -->
+      <div id="results" hidden><h2>Recommended teammates</h2><div class="match-grid" id="matchGrid"></div></div>
+    </div>
+
+    <!-- Step 3: team formation panel -->
+    <aside class="card team">
+      <h2>Your team</h2>
+      <ul class="detail-list">
+        <li>Topic <b id="tTopic">Not posted yet</b></li>
+        <li>Domain <b id="tDomain">-</b></li>
+        <li>Spots filled <b id="tCount">1 of 3</b></li>
+      </ul>
+      <div id="members"></div>
+      <button class="btn btn-success" id="confirmTeam" type="button">Confirm &amp; Create Team</button>
+    </aside>
+  </div>
+
+  <div class="open-head"><h2>Open projects that need your skills</h2><p id="openSub"></p></div>
+  <div class="open-grid" id="openGrid"></div>
+</section>
+
+<!-- ================= PAGE 3: COMMUNITIES ================= -->
+<section class="screen" id="communities">
+  <div class="page-head"><h1>Communities</h1><p>Join interest groups and chat with your project team.</p></div>
+  <div class="card chat-layout" id="chatLayout">
+    <aside class="chat-list" aria-label="Communities"><h2>Your communities</h2><div id="roomList"></div></aside>
+    <div class="chat-main">
+      <div class="chat-head">
+        <button class="btn btn-ghost back" id="backBtn" type="button">Back</button>
+        <div class="avatar" id="chAv" style="width:40px;height:40px;font-size:.8rem"></div>
+        <div><strong id="chName"></strong><br><small id="chInfo"></small></div>
+      </div>
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <form class="composer" id="composer"><input type="text" id="msgIn" placeholder="Type your message" aria-label="Message" autocomplete="off"><button class="btn" type="submit">Send</button></form>
+    </div>
+  </div>
+</section>
+
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  // 1. Get elements from HTML
+  var saveBtn = document.getElementById('saveProfile');
+  var accountSection = document.getElementById('account');
+  var projectsSection = document.getElementById('projects');
+  
+  // Get navigation buttons so we can update their active class too
+  var navButtons = document.querySelectorAll('.nav button');
+
+  // 2. When the "Save profile" button is clicked
+  saveBtn.onclick = function() {
+    var nameInput = document.getElementById('pfN').value;
+
+    // Hide the Account section
+    accountSection.style.display = "none";
+    accountSection.classList.remove("on");
+
+    // Show the Projects section
+    projectsSection.style.display = "block";
+    projectsSection.classList.add("on");
+
+    // Update navigation button highlights at the top
+    for (var i = 0; i < navButtons.length; i++) {
+      navButtons[i].classList.remove('on');
+    }
+    // Highlight the second button (Projects)
+    navButtons[1].classList.add('on');
+
+    // Scroll back to top of the page
+    window.scrollTo(0, 0);
+  };
+  
+</script>
+
+</body> 
+</html>
